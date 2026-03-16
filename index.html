@@ -3,342 +3,618 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Algorithm Visualizer</title>
+<title>Algorithm Visualizer Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #ffffff; --bg2: #f5f5f2; --bg3: #eeede9;
-    --text: #1a1a18; --text2: #6b6b66; --text3: #9c9a92;
-    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
-    --radius: 8px; --radius-lg: 12px;
-    --purple: #7F77DD; --purple-l: #EEEDFE; --purple-d: #3C3489;
-    --teal: #1D9E75; --teal-l: #E1F5EE; --teal-d: #0F6E56;
-    --amber: #BA7517; --amber-l: #FAEEDA; --amber-d: #633806;
-    --coral: #D85A30; --coral-l: #FAECE7;
-    --blue: #378ADD; --blue-l: #E6F1FB; --blue-d: #0C447C;
-    --green: #639922; --green-l: #EAF3DE; --green-d: #27500A;
-    --red: #E24B4A; --red-l: #FCEBEB; --red-d: #791F1F;
-    --pink: #D4537E; --pink-l: #FBEAF0; --pink-d: #4B1528;
-    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1c1c1a; --bg2: #242422; --bg3: #2c2c29;
-      --text: #e8e6de; --text2: #9c9a92; --text3: #6b6b66;
-      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
-      --purple-l: #26215C; --purple-d: #CECBF6;
-      --teal-l: #04342C; --teal-d: #9FE1CB;
-      --amber-l: #412402; --amber-d: #FAC775;
-      --coral-l: #4A1B0C; --coral: #F0997B;
-      --blue-l: #042C53; --blue-d: #B5D4F4;
-      --green-l: #173404; --green-d: #C0DD97;
-      --red-l: #501313; --red-d: #F7C1C1;
-      --pink-l: #4B1528; --pink-d: #F4C0D1;
-    }
-  }
-  body { font-family: var(--font); background: var(--bg3); color: var(--text); min-height: 100vh; }
-  .app { max-width: 880px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-  .header { text-align: center; margin-bottom: 2rem; }
-  .header h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
-  .header p { font-size: 14px; color: var(--text2); margin-top: 6px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; justify-content: center; }
-  .tab { padding: 8px 18px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); cursor: pointer; background: var(--bg); color: var(--text2); transition: all 0.15s; font-family: var(--font); font-weight: 500; }
-  .tab:hover { background: var(--bg2); color: var(--text); }
-  .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .section { display: none; }
-  .section.active { display: block; }
-  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .algo-name { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
-  .algo-desc { font-size: 14px; line-height: 1.65; color: var(--text2); margin-bottom: 12px; }
-  .complexity-row { display: flex; gap: 7px; flex-wrap: wrap; }
-  .badge { font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
-  .b-best { background: var(--green-l); color: var(--green-d); }
-  .b-worst { background: var(--red-l); color: var(--red-d); }
-  .b-space { background: var(--teal-l); color: var(--teal-d); }
-  .b-note { background: var(--amber-l); color: var(--amber-d); }
-  .b-time { background: var(--purple-l); color: var(--purple-d); }
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-  .controls input[type=text] { flex: 1; min-width: 180px; padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 14px; background: var(--bg); color: var(--text); font-family: var(--font); outline: none; }
-  .controls input[type=number] { width: 80px; padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 14px; background: var(--bg); color: var(--text); font-family: var(--font); outline: none; }
-  select { padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 14px; background: var(--bg); color: var(--text); font-family: var(--font); cursor: pointer; outline: none; }
-  .btn { padding: 8px 18px; border: 0.5px solid var(--border2); border-radius: var(--radius); cursor: pointer; font-size: 13px; background: transparent; color: var(--text); font-family: var(--font); font-weight: 500; transition: all 0.15s; }
-  .btn:hover { background: var(--bg2); }
-  .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .btn-primary:hover { opacity: 0.82; }
-  .speed-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
-  .speed-row input[type=range] { width: 110px; accent-color: var(--purple); }
-  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; font-weight: 600; color: var(--text3); margin: 1.25rem 0 0.6rem; }
-  .viz-bars { min-height: 160px; display: flex; align-items: flex-end; gap: 4px; padding: 1rem 0.5rem 0.5rem; border-bottom: 0.5px solid var(--border); margin-bottom: 1rem; justify-content: center; flex-wrap: wrap; }
-  .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .bar { width: 38px; border-radius: 4px 4px 2px 2px; transition: height 0.15s, background 0.15s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 11px; font-weight: 600; color: white; min-height: 22px; }
-  .bar-lbl { font-size: 11px; color: var(--text3); }
-  .bar.def { background: var(--purple); }
-  .bar.cmp { background: var(--amber); }
-  .bar.swp { background: var(--coral); }
-  .bar.srt { background: var(--teal); }
-  .bar.fnd { background: var(--green); }
-  .bar.pvt { background: var(--pink); }
-  .cells { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; padding: 0.5rem 0 1.5rem; }
-  .cell { width: 44px; height: 44px; border: 1.5px solid var(--border2); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; transition: all 0.18s; position: relative; background: var(--bg2); }
-  .cell-idx { position: absolute; bottom: -18px; font-size: 10px; color: var(--text3); }
-  .cell.def { background: var(--bg2); }
-  .cell.cur { background: var(--purple-l); border-color: var(--purple); color: var(--purple-d); }
-  .cell.cmp { background: var(--amber-l); border-color: var(--amber); color: var(--amber-d); }
-  .cell.swp { background: var(--coral-l); border-color: var(--coral); color: var(--coral); }
-  .cell.srt { background: var(--teal-l); border-color: var(--teal); color: var(--teal-d); }
-  .cell.fnd { background: var(--green-l); border-color: var(--green); color: var(--green-d); }
-  .cell.excl { opacity: 0.3; }
-  .cell.pvt { background: var(--pink-l); border-color: var(--pink); color: var(--pink-d); }
-  .ptrs { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; min-height: 22px; margin-top: -14px; margin-bottom: 10px; }
-  .ptr { width: 44px; text-align: center; font-size: 11px; font-weight: 600; }
-  .ptr.low { color: var(--coral); }
-  .ptr.high { color: var(--blue); }
-  .ptr.mid { color: var(--purple); }
-  .ptr.cur { color: var(--teal); }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 1rem; }
-  .leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
-  .leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
-  .step-box { background: var(--bg2); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 0.75rem; }
-  .step-lbl { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; margin-bottom: 5px; }
-  .step-msg { font-size: 14px; line-height: 1.55; min-height: 44px; color: var(--text); }
-  .result-box { background: var(--teal-l); border: 0.5px solid var(--teal); border-radius: var(--radius); padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
-  .result-val { font-size: 14px; font-weight: 600; color: var(--teal-d); }
-  .log { max-height: 160px; overflow-y: auto; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem; background: var(--bg2); }
-  .log-e { font-size: 13px; padding: 3px 0; border-bottom: 0.5px solid var(--border); color: var(--text2); line-height: 1.5; }
-  .log-e:last-child { border-bottom: none; color: var(--text); font-weight: 500; }
-  .log-n { color: var(--purple); font-weight: 600; margin-right: 6px; }
-  .pseudo { background: var(--bg2); border-radius: var(--radius); padding: 1rem; font-family: var(--mono); font-size: 13px; line-height: 1.9; border: 0.5px solid var(--border); overflow-x: auto; }
-  .ps { display: block; padding: 0 4px; border-radius: 3px; }
-  .ps.act { background: rgba(186,117,23,0.15); color: var(--amber-d); }
-  .merge-tree { padding: 0.5rem 0; }
-  .merge-lvl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
-  .merge-chunk { display: flex; gap: 3px; padding: 5px 8px; border: 1px solid var(--border2); border-radius: 7px; background: var(--bg2); transition: all 0.3s; }
-  .merge-chunk.mg { border-color: var(--purple); background: var(--purple-l); }
-  .merge-chunk.sr { border-color: var(--teal); background: var(--teal-l); }
-  .merge-chunk span { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border-radius: 4px; background: var(--bg); color: var(--text2); }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--bg2:#131316;--bg3:#1a1a1f;--bg4:#222228;--bg5:#2a2a32;
+  --surface:#16161c;--surface2:#1e1e26;
+  --text:#f0eff5;--text2:#9895a8;--text3:#5a5870;--text4:#3a3848;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(255,255,255,0.22);
+  --accent:#7c6dfa;--accent2:#a593ff;--accent-glow:rgba(124,109,250,0.25);
+  --teal:#2dd4a7;--teal-d:#0a3d30;--teal-l:rgba(45,212,167,0.15);
+  --amber:#f5a623;--amber-d:#3d2800;--amber-l:rgba(245,166,35,0.15);
+  --coral:#ff6b4a;--coral-d:#3d1500;--coral-l:rgba(255,107,74,0.15);
+  --blue:#4a9eff;--blue-d:#001a3d;--blue-l:rgba(74,158,255,0.15);
+  --green:#5dcc7a;--green-d:#0a2d14;--green-l:rgba(93,204,122,0.15);
+  --red:#ff5757;--red-d:#3d0000;--red-l:rgba(255,87,87,0.15);
+  --pink:#e667ac;--pink-d:#3d0028;--pink-l:rgba(230,103,172,0.15);
+  --violet:#9b6dff;
+  --r:8px;--rl:14px;--rxl:20px;
+  --font-display:'Syne',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-display);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* Animated background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(124,109,250,0.06) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 80%,rgba(45,212,167,0.04) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+.app{max-width:1000px;margin:0 auto;padding:2rem 1.25rem 4rem;position:relative;z-index:1}
+
+/* Header */
+.header{text-align:center;margin-bottom:2.5rem;padding:2rem 0}
+.header-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-glow);border:1px solid rgba(124,109,250,0.3);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin-bottom:1rem}
+.header h1{font-size:clamp(28px,5vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:0.5rem;background:linear-gradient(135deg,var(--text) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:15px;color:var(--text2);font-family:var(--font-mono);letter-spacing:-0.2px}
+
+/* Tab system */
+.tab-groups{display:flex;flex-direction:column;gap:12px;margin-bottom:2rem}
+.tab-group-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 4px;margin-bottom:4px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{
+  padding:9px 16px;font-size:12px;font-weight:600;letter-spacing:0.3px;
+  border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;
+  background:var(--surface);color:var(--text2);
+  font-family:var(--font-display);transition:all 0.2s;position:relative;overflow:hidden;
+}
+.tab::before{content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity 0.2s}
+.tab:hover{border-color:var(--border3);color:var(--text);transform:translateY(-1px)}
+.tab.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 4px 20px var(--accent-glow)}
+.tab.active-teal{background:var(--teal);color:var(--bg);border-color:var(--teal);box-shadow:0 4px 20px rgba(45,212,167,0.3)}
+.tab.active-coral{background:var(--coral);color:white;border-color:var(--coral);box-shadow:0 4px 20px rgba(255,107,74,0.3)}
+.tab.active-blue{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 20px rgba(74,158,255,0.3)}
+.tab.active-amber{background:var(--amber);color:var(--bg);border-color:var(--amber);box-shadow:0 4px 20px rgba(245,166,35,0.3)}
+
+.section{display:none;animation:fadeIn 0.25s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:1.5rem;margin-bottom:1rem;position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent)}
+.card-accent{border-left:3px solid var(--accent)}
+.card-teal{border-left:3px solid var(--teal)}
+.card-coral{border-left:3px solid var(--coral)}
+.card-blue{border-left:3px solid var(--blue)}
+.card-amber{border-left:3px solid var(--amber)}
+
+/* Algorithm info */
+.algo-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.algo-name{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.algo-icon{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.algo-desc{font-size:13.5px;line-height:1.7;color:var(--text2);margin-bottom:1rem;font-family:var(--font-mono)}
+.badges{display:flex;gap:7px;flex-wrap:wrap}
+.badge{font-size:11px;padding:4px 11px;border-radius:99px;font-weight:700;letter-spacing:0.3px;font-family:var(--font-mono)}
+.b-best{background:var(--green-l);color:var(--green);border:1px solid rgba(93,204,122,0.2)}
+.b-worst{background:var(--red-l);color:var(--red);border:1px solid rgba(255,87,87,0.2)}
+.b-space{background:var(--teal-l);color:var(--teal);border:1px solid rgba(45,212,167,0.2)}
+.b-note{background:var(--amber-l);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+.b-time{background:var(--accent-glow);color:var(--accent2);border:1px solid rgba(124,109,250,0.2)}
+
+/* Controls */
+.controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.input-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px}
+.input-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
+input[type=text],input[type=number],select{
+  padding:9px 13px;border:1px solid var(--border2);border-radius:var(--r);
+  font-size:13px;background:var(--bg3);color:var(--text);
+  font-family:var(--font-mono);outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%;
+}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+input[type=number]{width:90px}
+select{cursor:pointer;width:auto}
+.btn{
+  padding:9px 18px;border:1px solid var(--border2);border-radius:var(--r);
+  cursor:pointer;font-size:12px;font-weight:700;letter-spacing:0.5px;
+  background:var(--surface2);color:var(--text);font-family:var(--font-display);
+  transition:all 0.18s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{border-color:var(--border3);background:var(--bg4);transform:translateY(-1px)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 4px 15px var(--accent-glow)}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2);opacity:1}
+.btn-teal{background:var(--teal);color:var(--bg);border-color:var(--teal);box-shadow:0 4px 15px rgba(45,212,167,0.25)}
+.btn-coral{background:var(--coral);color:white;border-color:var(--coral);box-shadow:0 4px 15px rgba(255,107,74,0.25)}
+.btn-amber{background:var(--amber);color:var(--bg);border-color:var(--amber)}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border)}
+.btn-ghost:hover{color:var(--text);background:var(--bg4)}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-danger{background:var(--red-l);color:var(--red);border-color:rgba(255,87,87,0.3)}
+.btn-danger:hover{background:var(--red);color:white;border-color:var(--red)}
+.speed-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2);font-family:var(--font-mono)}
+.speed-row input[type=range]{width:100px;accent-color:var(--accent)}
+.speed-label{min-width:65px;font-weight:600;color:var(--text)}
+
+/* Section label */
+.slabel{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:1.25rem 0 0.65rem;display:flex;align-items:center;gap:8px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ARRAY OPERATION PANEL */
+.array-op-panel{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);
+  padding:1.25rem;margin-bottom:1rem;
+}
+.op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.op-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem;transition:border-color 0.2s,transform 0.2s;cursor:default;
+}
+.op-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.op-card-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.op-card .controls-row{margin-bottom:8px}
+.op-result{font-family:var(--font-mono);font-size:12px;color:var(--teal);min-height:16px;margin-top:6px}
+.live-array{
+  display:flex;gap:5px;flex-wrap:wrap;padding:1rem;
+  background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);
+  min-height:64px;align-items:center;
+}
+.live-cell{
+  width:46px;height:46px;border-radius:var(--r);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--border2);background:var(--surface);
+  font-size:15px;font-weight:700;font-family:var(--font-mono);
+  transition:all 0.25s;position:relative;cursor:default;
+}
+.live-cell .cidx{position:absolute;bottom:-17px;font-size:9px;color:var(--text3);font-family:var(--font-mono)}
+.live-cell.def{color:var(--text2)}
+.live-cell.highlight{background:var(--accent-glow);border-color:var(--accent);color:var(--accent2);transform:scale(1.1);z-index:2}
+.live-cell.inserted{background:var(--green-l);border-color:var(--green);color:var(--green);animation:popIn 0.4s ease}
+.live-cell.deleted{background:var(--red-l);border-color:var(--red);color:var(--red);animation:shake 0.3s ease}
+.live-cell.merged{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+@keyframes popIn{0%{transform:scale(0);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Visualization areas */
+.viz-bars{
+  min-height:180px;display:flex;align-items:flex-end;gap:4px;
+  padding:1rem 0.5rem 0.5rem;border-bottom:1px solid var(--border);
+  margin-bottom:1rem;justify-content:center;flex-wrap:wrap;position:relative;
+}
+.bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform 0.2s}
+.bar{
+  width:40px;border-radius:5px 5px 2px 2px;
+  transition:height 0.2s cubic-bezier(.34,1.56,.64,1),background 0.2s;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:4px;font-size:11px;font-weight:700;color:rgba(0,0,0,0.7);
+  min-height:24px;font-family:var(--font-mono);
+}
+.bar-lbl{font-size:10px;color:var(--text3);font-family:var(--font-mono)}
+.bar.def{background:linear-gradient(180deg,var(--accent2),var(--accent))}
+.bar.cmp{background:linear-gradient(180deg,#ffd080,var(--amber))}
+.bar.swp{background:linear-gradient(180deg,#ff9070,var(--coral))}
+.bar.srt{background:linear-gradient(180deg,#80ffcc,var(--teal))}
+.bar.pvt{background:linear-gradient(180deg,#ff90cc,var(--pink))}
+.bar.sel{background:linear-gradient(180deg,#90cfff,var(--blue))}
+
+/* Cell-style viz */
+.cells{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:1rem 0 1.5rem;position:relative}
+.cell{
+  width:46px;height:46px;border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border2);background:var(--surface);
+  font-size:15px;font-weight:700;font-family:var(--font-mono);
+  transition:all 0.2s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.cidx2{position:absolute;bottom:-18px;font-size:9px;color:var(--text3);font-family:var(--font-mono)}
+.cell.def{color:var(--text2);background:var(--surface)}
+.cell.cur{background:var(--accent-glow);border-color:var(--accent);color:var(--accent2);transform:scale(1.12)}
+.cell.cmp{background:var(--amber-l);border-color:var(--amber);color:var(--amber)}
+.cell.swp{background:var(--coral-l);border-color:var(--coral);color:var(--coral);transform:scale(1.15)}
+.cell.srt{background:var(--teal-l);border-color:var(--teal);color:var(--teal)}
+.cell.fnd{background:var(--green-l);border-color:var(--green);color:var(--green);transform:scale(1.18)}
+.cell.excl{opacity:0.25}
+.cell.pvt{background:var(--pink-l);border-color:var(--pink);color:var(--pink)}
+.cell.sel{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+
+/* Pointers */
+.ptrs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:20px;margin-top:-12px;margin-bottom:12px}
+.ptr{width:46px;text-align:center;font-size:10px;font-weight:700;font-family:var(--font-mono)}
+.ptr.low{color:var(--coral)}
+.ptr.high{color:var(--blue)}
+.ptr.mid{color:var(--violet)}
+.ptr.cur{color:var(--teal)}
+.ptr.sel{color:var(--accent)}
+
+/* Legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:1rem}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-family:var(--font-mono)}
+.leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* Step box */
+.step-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:0.75rem;border-left:3px solid var(--accent)}
+.step-lbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.step-msg{font-size:13px;line-height:1.6;font-family:var(--font-mono);color:var(--text);min-height:44px}
+
+/* Log */
+.log{max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r);padding:0.75rem;background:var(--bg3);scrollbar-width:thin;scrollbar-color:var(--bg5) transparent}
+.log::-webkit-scrollbar{width:4px}
+.log::-webkit-scrollbar-track{background:transparent}
+.log::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:4px}
+.log-e{font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.5;font-family:var(--font-mono)}
+.log-e:last-child{border-bottom:none;color:var(--teal);font-weight:600}
+.log-n{color:var(--accent);font-weight:700;margin-right:8px}
+
+/* Pseudocode */
+.pseudo{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.25rem;font-family:var(--font-mono);font-size:12.5px;line-height:2;
+  overflow-x:auto;counter-reset:line;
+}
+.ps{display:block;padding:0 6px;border-radius:3px;color:var(--text2);transition:background 0.2s,color 0.2s}
+.ps.act{background:rgba(124,109,250,0.18);color:var(--accent2);font-weight:600}
+.ps::before{counter-increment:line;content:counter(line);display:inline-block;width:20px;color:var(--text4);margin-right:12px;text-align:right}
+
+/* Merge tree */
+.merge-lvl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.merge-chunk{
+  display:flex;gap:3px;padding:6px 8px;border:1px solid var(--border2);
+  border-radius:var(--r);background:var(--surface);transition:all 0.3s;
+}
+.merge-chunk.mg{border-color:var(--violet);background:rgba(155,109,255,0.12)}
+.merge-chunk.sr{border-color:var(--teal);background:var(--teal-l)}
+.merge-chunk span{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;border-radius:4px;
+  background:var(--bg3);color:var(--text2);font-family:var(--font-mono);
+}
+
+/* Stats bar */
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1rem}
+.stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 14px;flex:1;min-width:100px;text-align:center;
+}
+.stat-val{font-size:22px;font-weight:800;font-family:var(--font-mono);color:var(--accent2)}
+.stat-lbl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-top:2px}
+
+/* Toast notification */
+#toast{
+  position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--rl);padding:14px 20px;font-size:13px;font-family:var(--font-mono);
+  color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,0.4);z-index:999;
+  transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);
+  max-width:320px;border-left:3px solid var(--teal);
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast .toast-icon{color:var(--teal);font-size:16px;margin-right:8px}
+
+/* Responsive */
+@media(max-width:600px){
+  .bar{width:28px;font-size:10px}
+  .cell,.live-cell{width:38px;height:38px;font-size:13px}
+  .ptr{width:38px}
+  .op-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+<div id="toast"><span class="toast-icon">✦</span><span id="toast-msg"></span></div>
 <div class="app">
+
+  <!-- Header -->
   <div class="header">
-    <h1>&#x26A1; Algorithm Visualizer</h1>
-    <p>Step through searches, sorts &amp; traversals — see exactly what happens and why</p>
+    <div class="header-badge">⚡ Interactive Edition</div>
+    <h1>Algorithm Visualizer</h1>
+    <p>// searches · sorts · array operations — step by step</p>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showSec('linear',this)">Linear search</button>
-    <button class="tab" onclick="showSec('binary',this)">Binary search</button>
-    <button class="tab" onclick="showSec('bubble',this)">Bubble sort</button>
-    <button class="tab" onclick="showSec('merge',this)">Merge sort</button>
-    <button class="tab" onclick="showSec('traversal',this)">Array traversal</button>
+  <!-- Tab Groups -->
+  <div class="tab-groups">
+    <div>
+      <div class="tab-group-label">🔍 Search Algorithms</div>
+      <div class="tabs">
+        <button class="tab active" onclick="showSec('linear',this,'active')">Linear Search</button>
+        <button class="tab" onclick="showSec('binary',this,'active-teal')">Binary Search</button>
+      </div>
+    </div>
+    <div>
+      <div class="tab-group-label">📊 Sort Algorithms</div>
+      <div class="tabs">
+        <button class="tab" onclick="showSec('bubble',this,'active-coral')">Bubble Sort</button>
+        <button class="tab" onclick="showSec('selection',this,'active-blue')">Selection Sort</button>
+        <button class="tab" onclick="showSec('merge',this,'active-amber')">Merge Sort</button>
+      </div>
+    </div>
+    <div>
+      <div class="tab-group-label">🧩 Array Operations</div>
+      <div class="tabs">
+        <button class="tab" onclick="showSec('operations',this,'active')">Insert · Delete · Merge · Traverse</button>
+      </div>
+    </div>
   </div>
 
-  <!-- LINEAR SEARCH -->
+  <!-- ============================== LINEAR SEARCH ============================== -->
   <div id="sec-linear" class="section active">
-    <div class="card">
-      <div class="algo-name">Linear search</div>
-      <div class="algo-desc">Scans every element one by one from left to right until the target is found. Simple and works on <em>any</em> array — sorted or unsorted. Like checking every pocket for your keys in order. Each element gets one comparison — no shortcuts.</div>
-      <div class="complexity-row">
-        <span class="badge b-best">Best O(1) — found first</span>
-        <span class="badge b-worst">Worst O(n) — not found</span>
-        <span class="badge b-space">Space O(1)</span>
+    <div class="card card-accent">
+      <div class="algo-header">
+        <div><div class="algo-name">Linear Search</div></div>
+        <div class="algo-icon" style="background:var(--accent-glow);font-size:22px">🔍</div>
+      </div>
+      <div class="algo-desc">Scans every element one by one from left → right until the target is found or the array ends. Works on <strong>any</strong> array — sorted or unsorted. Think of it like reading a book page by page looking for a word.</div>
+      <div class="badges">
+        <span class="badge b-best">Best: O(1)</span>
+        <span class="badge b-worst">Worst: O(n)</span>
+        <span class="badge b-space">Space: O(1)</span>
+        <span class="badge b-note">No sorting needed</span>
       </div>
     </div>
     <div class="card">
-      <div class="controls">
-        <input type="text" id="ls-arr" value="5, 3, 8, 1, 9, 2, 7" placeholder="Array: 5, 3, 8, 1, 9, 2, 7">
-        <input type="number" id="ls-tgt" value="9" placeholder="Target">
-        <button class="btn btn-primary" onclick="startLinear()">Search</button>
-        <button class="btn" onclick="resetLinear()">Reset</button>
+      <div class="controls-row">
+        <div class="input-group"><div class="input-label">Array</div><input type="text" id="ls-arr" value="5, 3, 8, 1, 9, 2, 7, 11, 4"></div>
+        <div class="input-group" style="flex:0 0 90px"><div class="input-label">Target</div><input type="number" id="ls-tgt" value="9"></div>
+        <button class="btn btn-primary" onclick="startLinear()" style="margin-top:16px">▶ Search</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetLinear()" style="margin-top:16px">↺ Reset</button>
       </div>
       <div class="speed-row">
-        <span>Speed:</span><input type="range" id="ls-spd" min="1" max="5" value="3" oninput="updSpd('ls-spd','ls-spdl')">
-        <span id="ls-spdl">Medium</span>
+        <span>Speed</span>
+        <input type="range" id="ls-spd" min="1" max="5" value="3" oninput="updSpd('ls-spd','ls-spdl')">
+        <span class="speed-label" id="ls-spdl">Medium</span>
       </div>
     </div>
     <div class="card">
-      <div class="section-label">Visualization</div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-val" id="ls-comparisons">0</div><div class="stat-lbl">Comparisons</div></div>
+        <div class="stat"><div class="stat-val" id="ls-result-idx">—</div><div class="stat-lbl">Found at index</div></div>
+      </div>
+      <div class="slabel">Visualization</div>
       <div class="cells" id="ls-cells"></div>
       <div class="ptrs" id="ls-ptrs"></div>
       <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>Unvisited</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>Checking now</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--accent)"></div>Unvisited</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>Checking</div>
         <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Found!</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--bg3);border:1px solid var(--border2)"></div>Already checked</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>Checked</div>
       </div>
-      <div class="step-box"><div class="step-lbl">Current step</div><div class="step-msg" id="ls-msg">Enter an array and target, then click Search</div></div>
-      <div class="section-label">Step log</div>
+      <div class="step-box"><div class="step-lbl">Current Step</div><div class="step-msg" id="ls-msg">Configure and click Search to begin</div></div>
+      <div class="slabel">Step Log</div>
       <div class="log" id="ls-log"></div>
     </div>
     <div class="card">
-      <div class="section-label">Pseudocode</div>
+      <div class="slabel">Pseudocode</div>
       <div class="pseudo" id="ls-ps">
         <span class="ps" data-l="0">function linearSearch(arr, target):</span>
-        <span class="ps" data-l="1">  for i from 0 to arr.length - 1:</span>
-        <span class="ps" data-l="2">    if arr[i] == target:</span>
-        <span class="ps" data-l="3">      return i  ← found at index i</span>
-        <span class="ps" data-l="4">  return -1   ← not found</span>
+        <span class="ps" data-l="1">  for i = 0 to arr.length - 1:</span>
+        <span class="ps" data-l="2">    if arr[i] == target:          // compare each element</span>
+        <span class="ps" data-l="3">      return i                    // found! return index</span>
+        <span class="ps" data-l="4">  return -1                       // not found</span>
       </div>
     </div>
   </div>
 
-  <!-- BINARY SEARCH -->
+  <!-- ============================== BINARY SEARCH ============================== -->
   <div id="sec-binary" class="section">
-    <div class="card">
-      <div class="algo-name">Binary search</div>
-      <div class="algo-desc">Works only on <strong>sorted</strong> arrays. Compares the target to the middle element — if too low, discard the left half; if too high, discard the right half. Each step eliminates 50% of remaining candidates. Like guessing a number 1–100: "Is it above 50? Above 75?" — far faster than checking one by one.</div>
-      <div class="complexity-row">
-        <span class="badge b-best">Best O(1)</span>
-        <span class="badge b-worst">Worst O(log n)</span>
-        <span class="badge b-space">Space O(1)</span>
-        <span class="badge b-note">Requires sorted input</span>
+    <div class="card card-teal">
+      <div class="algo-header">
+        <div><div class="algo-name">Binary Search</div></div>
+        <div class="algo-icon" style="background:var(--teal-l);font-size:22px">⚡</div>
+      </div>
+      <div class="algo-desc">Requires a <strong>sorted</strong> array. Each step checks the middle element and eliminates half the search space. Like guessing 1–100: "Is it above 50? Above 75?" — logarithmically faster than linear for large arrays.</div>
+      <div class="badges">
+        <span class="badge b-best">Best: O(1)</span>
+        <span class="badge b-worst">Worst: O(log n)</span>
+        <span class="badge b-space">Space: O(1)</span>
+        <span class="badge b-note">⚠ Must be sorted</span>
       </div>
     </div>
     <div class="card">
-      <div class="controls">
-        <input type="text" id="bs-arr" value="1, 3, 5, 7, 9, 12, 15, 18, 21" placeholder="Sorted array">
-        <input type="number" id="bs-tgt" value="12" placeholder="Target">
-        <button class="btn btn-primary" onclick="startBinary()">Search</button>
-        <button class="btn" onclick="resetBinary()">Reset</button>
+      <div class="controls-row">
+        <div class="input-group"><div class="input-label">Sorted Array</div><input type="text" id="bs-arr" value="1, 3, 5, 7, 9, 12, 15, 18, 21, 25"></div>
+        <div class="input-group" style="flex:0 0 90px"><div class="input-label">Target</div><input type="number" id="bs-tgt" value="12"></div>
+        <button class="btn btn-teal" onclick="startBinary()" style="margin-top:16px">▶ Search</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetBinary()" style="margin-top:16px">↺ Reset</button>
       </div>
       <div class="speed-row">
-        <span>Speed:</span><input type="range" id="bs-spd" min="1" max="5" value="3" oninput="updSpd('bs-spd','bs-spdl')">
-        <span id="bs-spdl">Medium</span>
+        <span>Speed</span><input type="range" id="bs-spd" min="1" max="5" value="3" oninput="updSpd('bs-spd','bs-spdl')">
+        <span class="speed-label" id="bs-spdl">Medium</span>
       </div>
     </div>
     <div class="card">
-      <div class="section-label">Visualization</div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-val" id="bs-steps">0</div><div class="stat-lbl">Steps Taken</div></div>
+        <div class="stat"><div class="stat-val" id="bs-eliminated">0</div><div class="stat-lbl">Eliminated</div></div>
+        <div class="stat"><div class="stat-val" id="bs-result-idx">—</div><div class="stat-lbl">Found at index</div></div>
+      </div>
+      <div class="slabel">Visualization</div>
       <div class="cells" id="bs-cells"></div>
       <div class="ptrs" id="bs-ptrs"></div>
       <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>Active range</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--accent)"></div>Active range</div>
         <div class="leg"><div class="leg-dot" style="background:var(--pink)"></div>Mid point</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--bg3);border:1px solid var(--border2)"></div>Eliminated</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--bg4);border:1px solid var(--border2)"></div>Eliminated</div>
         <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Found!</div>
       </div>
-      <div class="step-box"><div class="step-lbl">Current step</div><div class="step-msg" id="bs-msg">Enter a sorted array and target, then click Search</div></div>
-      <div class="section-label">Step log</div>
+      <div class="step-box"><div class="step-lbl">Current Step</div><div class="step-msg" id="bs-msg">Configure and click Search to begin</div></div>
+      <div class="slabel">Step Log</div>
       <div class="log" id="bs-log"></div>
     </div>
     <div class="card">
-      <div class="section-label">Pseudocode</div>
+      <div class="slabel">Pseudocode</div>
       <div class="pseudo" id="bs-ps">
         <span class="ps" data-l="0">function binarySearch(arr, target):</span>
-        <span class="ps" data-l="1">  low = 0, high = arr.length - 1</span>
+        <span class="ps" data-l="1">  low = 0,  high = arr.length - 1</span>
         <span class="ps" data-l="2">  while low &lt;= high:</span>
-        <span class="ps" data-l="3">    mid = floor((low + high) / 2)</span>
+        <span class="ps" data-l="3">    mid = floor((low + high) / 2)  // find middle</span>
         <span class="ps" data-l="4">    if arr[mid] == target: return mid</span>
-        <span class="ps" data-l="5">    else if arr[mid] &lt; target: low = mid + 1</span>
-        <span class="ps" data-l="6">    else: high = mid - 1</span>
+        <span class="ps" data-l="5">    if arr[mid] &lt; target:  low  = mid + 1  // go right</span>
+        <span class="ps" data-l="6">    else:                  high = mid - 1  // go left</span>
         <span class="ps" data-l="7">  return -1</span>
       </div>
     </div>
   </div>
 
-  <!-- BUBBLE SORT -->
+  <!-- ============================== BUBBLE SORT ============================== -->
   <div id="sec-bubble" class="section">
-    <div class="card">
-      <div class="algo-name">Bubble sort</div>
-      <div class="algo-desc">Walks through the array comparing adjacent pairs and swapping them if out of order. After each pass, the largest unsorted element "bubbles" to its correct position at the end. Simple to understand, but O(n²) makes it slow for large arrays. Includes early termination — if a full pass has zero swaps, the array is already sorted.</div>
-      <div class="complexity-row">
-        <span class="badge b-best">Best O(n) — already sorted</span>
-        <span class="badge b-worst">Worst O(n²)</span>
-        <span class="badge b-space">Space O(1) in-place</span>
-        <span class="badge b-time">Stable sort</span>
+    <div class="card card-coral">
+      <div class="algo-header">
+        <div><div class="algo-name">Bubble Sort</div></div>
+        <div class="algo-icon" style="background:var(--coral-l);font-size:22px">🫧</div>
+      </div>
+      <div class="algo-desc">Repeatedly walks through comparing adjacent pairs, swapping them if out of order. After each pass the largest unsorted element "bubbles" to its correct end position. Simple but O(n²) — includes early-exit optimization.</div>
+      <div class="badges">
+        <span class="badge b-best">Best: O(n)</span>
+        <span class="badge b-worst">Worst: O(n²)</span>
+        <span class="badge b-space">Space: O(1)</span>
+        <span class="badge b-time">Stable ✓</span>
       </div>
     </div>
     <div class="card">
-      <div class="controls">
-        <input type="text" id="bb-arr" value="5, 3, 8, 1, 9, 2, 7, 4, 6" placeholder="Numbers to sort">
-        <button class="btn btn-primary" onclick="startBubble()">Sort</button>
-        <button class="btn" onclick="randomBubble()">Random</button>
-        <button class="btn" onclick="resetBubble()">Reset</button>
+      <div class="controls-row">
+        <div class="input-group"><div class="input-label">Array to Sort</div><input type="text" id="bb-arr" value="5, 3, 8, 1, 9, 2, 7, 4, 6"></div>
+        <button class="btn btn-coral" onclick="startBubble()" style="margin-top:16px">▶ Sort</button>
+        <button class="btn btn-ghost btn-sm" onclick="randomBubble()" style="margin-top:16px">🎲 Random</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetBubble()" style="margin-top:16px">↺ Reset</button>
       </div>
       <div class="speed-row">
-        <span>Speed:</span><input type="range" id="bb-spd" min="1" max="5" value="3" oninput="updSpd('bb-spd','bb-spdl')">
-        <span id="bb-spdl">Medium</span>
+        <span>Speed</span><input type="range" id="bb-spd" min="1" max="5" value="3" oninput="updSpd('bb-spd','bb-spdl')">
+        <span class="speed-label" id="bb-spdl">Medium</span>
       </div>
     </div>
     <div class="card">
-      <div class="section-label">Visualization</div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-val" id="bb-swaps">0</div><div class="stat-lbl">Total Swaps</div></div>
+        <div class="stat"><div class="stat-val" id="bb-passes">0</div><div class="stat-lbl">Passes</div></div>
+        <div class="stat"><div class="stat-val" id="bb-comparisons">0</div><div class="stat-lbl">Comparisons</div></div>
+      </div>
+      <div class="slabel">Visualization</div>
       <div class="viz-bars" id="bb-bars"></div>
       <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>Unsorted</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--accent)"></div>Unsorted</div>
         <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>Comparing</div>
         <div class="leg"><div class="leg-dot" style="background:var(--coral)"></div>Swapping</div>
         <div class="leg"><div class="leg-dot" style="background:var(--teal)"></div>Sorted</div>
       </div>
-      <div class="step-box"><div class="step-lbl">Current step</div><div class="step-msg" id="bb-msg">Enter numbers and click Sort to begin</div></div>
-      <div class="section-label">Step log</div>
+      <div class="step-box"><div class="step-lbl">Current Step</div><div class="step-msg" id="bb-msg">Enter numbers and click Sort to begin</div></div>
+      <div class="slabel">Step Log</div>
       <div class="log" id="bb-log"></div>
     </div>
     <div class="card">
-      <div class="section-label">Pseudocode</div>
+      <div class="slabel">Pseudocode</div>
       <div class="pseudo" id="bb-ps">
         <span class="ps" data-l="0">function bubbleSort(arr):</span>
-        <span class="ps" data-l="1">  for i from 0 to n-1:</span>
+        <span class="ps" data-l="1">  for i = 0 to n-1:</span>
         <span class="ps" data-l="2">    swapped = false</span>
-        <span class="ps" data-l="3">    for j from 0 to n-i-2:</span>
-        <span class="ps" data-l="4">      if arr[j] &gt; arr[j+1]:</span>
-        <span class="ps" data-l="5">        swap(arr[j], arr[j+1])</span>
+        <span class="ps" data-l="3">    for j = 0 to n-i-2:</span>
+        <span class="ps" data-l="4">      if arr[j] &gt; arr[j+1]:      // wrong order?</span>
+        <span class="ps" data-l="5">        swap(arr[j], arr[j+1])   // swap them</span>
         <span class="ps" data-l="6">        swapped = true</span>
-        <span class="ps" data-l="7">    if not swapped: break  ← already sorted!</span>
+        <span class="ps" data-l="7">    if not swapped: break        // early exit — sorted!</span>
       </div>
     </div>
   </div>
 
-  <!-- MERGE SORT -->
-  <div id="sec-merge" class="section">
-    <div class="card">
-      <div class="algo-name">Merge sort</div>
-      <div class="algo-desc">A divide-and-conquer algorithm. Recursively splits the array in half until each piece has one element (a single element is always sorted), then merges them back together in sorted order. Guaranteed O(n log n) in all cases — far better than bubble sort for large data. The trade-off: it needs extra memory proportional to the array size.</div>
-      <div class="complexity-row">
-        <span class="badge b-best">Best O(n log n)</span>
-        <span class="badge b-worst">Worst O(n log n)</span>
-        <span class="badge b-space">Space O(n) extra</span>
-        <span class="badge b-time">Stable sort</span>
+  <!-- ============================== SELECTION SORT ============================== -->
+  <div id="sec-selection" class="section">
+    <div class="card card-blue">
+      <div class="algo-header">
+        <div><div class="algo-name">Selection Sort</div></div>
+        <div class="algo-icon" style="background:var(--blue-l);font-size:22px">🎯</div>
+      </div>
+      <div class="algo-desc">Divides the array into a sorted and unsorted region. On each pass, <strong>selects the minimum element</strong> from the unsorted region and swaps it to the front. Unlike bubble sort, it makes exactly n-1 swaps — useful when writes are expensive.</div>
+      <div class="badges">
+        <span class="badge b-best">Best: O(n²)</span>
+        <span class="badge b-worst">Worst: O(n²)</span>
+        <span class="badge b-space">Space: O(1)</span>
+        <span class="badge b-note">Minimal swaps: n−1</span>
       </div>
     </div>
     <div class="card">
-      <div class="controls">
-        <input type="text" id="ms-arr" value="5, 3, 8, 1, 9, 2, 7" placeholder="Numbers to sort">
-        <button class="btn btn-primary" onclick="startMerge()">Sort</button>
-        <button class="btn" onclick="randomMerge()">Random</button>
-        <button class="btn" onclick="resetMerge()">Reset</button>
+      <div class="controls-row">
+        <div class="input-group"><div class="input-label">Array to Sort</div><input type="text" id="ss-arr" value="64, 25, 12, 22, 11, 45, 8, 33"></div>
+        <button class="btn" style="background:var(--blue);color:white;border-color:var(--blue);margin-top:16px;box-shadow:0 4px 15px rgba(74,158,255,0.25)" onclick="startSelection()">▶ Sort</button>
+        <button class="btn btn-ghost btn-sm" onclick="randomSelection()" style="margin-top:16px">🎲 Random</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetSelection()" style="margin-top:16px">↺ Reset</button>
       </div>
       <div class="speed-row">
-        <span>Speed:</span><input type="range" id="ms-spd" min="1" max="5" value="3" oninput="updSpd('ms-spd','ms-spdl')">
-        <span id="ms-spdl">Medium</span>
+        <span>Speed</span><input type="range" id="ss-spd" min="1" max="5" value="3" oninput="updSpd('ss-spd','ss-spdl')">
+        <span class="speed-label" id="ss-spdl">Medium</span>
       </div>
     </div>
     <div class="card">
-      <div class="section-label">Bar chart</div>
-      <div class="viz-bars" id="ms-bars"></div>
-      <div class="section-label">Divide &amp; merge tree</div>
-      <div class="merge-tree" id="ms-tree"></div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-val" id="ss-swaps">0</div><div class="stat-lbl">Swaps Made</div></div>
+        <div class="stat"><div class="stat-val" id="ss-comparisons">0</div><div class="stat-lbl">Comparisons</div></div>
+        <div class="stat"><div class="stat-val" id="ss-pass">0</div><div class="stat-lbl">Current Pass</div></div>
+      </div>
+      <div class="slabel">Visualization</div>
+      <div class="viz-bars" id="ss-bars"></div>
       <div class="legend">
-        <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>Unsorted</div>
-        <div class="leg"><div class="leg-dot" style="background:var(--pink)"></div>Merging</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--accent)"></div>Unsorted</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Current minimum</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>Scanning</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--coral)"></div>Swapping</div>
         <div class="leg"><div class="leg-dot" style="background:var(--teal)"></div>Sorted</div>
       </div>
-      <div class="step-box"><div class="step-lbl">Current step</div><div class="step-msg" id="ms-msg">Enter numbers and click Sort to begin</div></div>
-      <div class="section-label">Step log</div>
+      <div class="step-box"><div class="step-lbl">Current Step</div><div class="step-msg" id="ss-msg">Enter numbers and click Sort to begin</div></div>
+      <div class="slabel">Step Log</div>
+      <div class="log" id="ss-log"></div>
+    </div>
+    <div class="card">
+      <div class="slabel">Pseudocode</div>
+      <div class="pseudo" id="ss-ps">
+        <span class="ps" data-l="0">function selectionSort(arr):</span>
+        <span class="ps" data-l="1">  for i = 0 to n-1:              // sorted boundary</span>
+        <span class="ps" data-l="2">    minIdx = i                   // assume current is min</span>
+        <span class="ps" data-l="3">    for j = i+1 to n-1:          // scan unsorted region</span>
+        <span class="ps" data-l="4">      if arr[j] &lt; arr[minIdx]:   // found new minimum?</span>
+        <span class="ps" data-l="5">        minIdx = j               // update minimum index</span>
+        <span class="ps" data-l="6">    if minIdx != i:              // only swap if needed</span>
+        <span class="ps" data-l="7">      swap(arr[i], arr[minIdx])  // place min at boundary</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== MERGE SORT ============================== -->
+  <div id="sec-merge" class="section">
+    <div class="card card-amber">
+      <div class="algo-header">
+        <div><div class="algo-name">Merge Sort</div></div>
+        <div class="algo-icon" style="background:var(--amber-l);font-size:22px">🔀</div>
+      </div>
+      <div class="algo-desc">Divide-and-conquer: recursively splits the array in half until each piece has one element (trivially sorted), then merges pieces back in sorted order. Guaranteed O(n log n) in all cases — but requires O(n) extra memory.</div>
+      <div class="badges">
+        <span class="badge b-best">Best: O(n log n)</span>
+        <span class="badge b-worst">Worst: O(n log n)</span>
+        <span class="badge b-space">Space: O(n)</span>
+        <span class="badge b-time">Stable ✓</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="controls-row">
+        <div class="input-group"><div class="input-label">Array to Sort</div><input type="text" id="ms-arr" value="5, 3, 8, 1, 9, 2, 7"></div>
+        <button class="btn btn-amber" onclick="startMerge()" style="margin-top:16px">▶ Sort</button>
+        <button class="btn btn-ghost btn-sm" onclick="randomMerge()" style="margin-top:16px">🎲 Random</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetMerge()" style="margin-top:16px">↺ Reset</button>
+      </div>
+      <div class="speed-row">
+        <span>Speed</span><input type="range" id="ms-spd" min="1" max="5" value="3" oninput="updSpd('ms-spd','ms-spdl')">
+        <span class="speed-label" id="ms-spdl">Medium</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="slabel">Bar Chart</div>
+      <div class="viz-bars" id="ms-bars"></div>
+      <div class="slabel">Divide &amp; Merge Tree</div>
+      <div id="ms-tree" style="padding:0.5rem 0"></div>
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--accent)"></div>Unsorted</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--violet)"></div>Merging</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--teal)"></div>Sorted</div>
+      </div>
+      <div class="step-box"><div class="step-lbl">Current Step</div><div class="step-msg" id="ms-msg">Enter numbers and click Sort to begin</div></div>
+      <div class="slabel">Step Log</div>
       <div class="log" id="ms-log"></div>
     </div>
     <div class="card">
-      <div class="section-label">Pseudocode</div>
+      <div class="slabel">Pseudocode</div>
       <div class="pseudo">
         <span class="ps">function mergeSort(arr):</span>
-        <span class="ps">  if arr.length &lt;= 1: return arr</span>
-        <span class="ps">  mid = floor(arr.length / 2)</span>
-        <span class="ps">  left  = mergeSort(arr[0..mid])</span>
-        <span class="ps">  right = mergeSort(arr[mid+1..])</span>
-        <span class="ps">  return merge(left, right)</span>
+        <span class="ps">  if arr.length &lt;= 1: return arr      // base case</span>
+        <span class="ps">  mid   = floor(arr.length / 2)       // split point</span>
+        <span class="ps">  left  = mergeSort(arr[0..mid])      // sort left half</span>
+        <span class="ps">  right = mergeSort(arr[mid+1..])     // sort right half</span>
+        <span class="ps">  return merge(left, right)           // combine sorted halves</span>
         <span class="ps">&nbsp;</span>
-        <span class="ps">function merge(left, right):</span>
-        <span class="ps">  result = []</span>
+        <span class="ps">function merge(left, right) → result:</span>
         <span class="ps">  while both non-empty:</span>
         <span class="ps">    if left[0] &lt;= right[0]: result.push(left.shift())</span>
         <span class="ps">    else:                   result.push(right.shift())</span>
@@ -347,506 +623,622 @@
     </div>
   </div>
 
-  <!-- ARRAY TRAVERSAL -->
-  <div id="sec-traversal" class="section">
-    <div class="card">
-      <div class="algo-name">Array traversal</div>
-      <div class="algo-desc">The foundation of almost every algorithm — visiting each element in sequence. Explore seven common traversal patterns: forward, backward, every 2nd element, find min/max, compute sum, and reverse in-place. Each shows the access order, running result, and explains when you'd use it in real code.</div>
-      <div class="complexity-row">
-        <span class="badge b-best">O(n) time</span>
-        <span class="badge b-space">O(1) space</span>
+  <!-- ============================== ARRAY OPERATIONS ============================== -->
+  <div id="sec-operations" class="section">
+    <div class="card card-accent">
+      <div class="algo-header">
+        <div><div class="algo-name">Array Operations</div></div>
+        <div class="algo-icon" style="background:var(--accent-glow);font-size:22px">🧩</div>
+      </div>
+      <div class="algo-desc">Live interactive array manipulation. Insert elements at any index, delete by index or value, merge two arrays, and traverse with different patterns — all visualized in real time on a shared array.</div>
+      <div class="badges">
+        <span class="badge b-worst">Insert: O(n)</span>
+        <span class="badge b-worst">Delete: O(n)</span>
+        <span class="badge b-best">Access: O(1)</span>
+        <span class="badge b-space">Traverse: O(n)</span>
       </div>
     </div>
+
+    <!-- Live Array Display -->
     <div class="card">
-      <div class="controls">
-        <input type="text" id="tr-arr" value="7, 2, 11, 4, 8, 1, 15, 6, 3" placeholder="Array values">
-        <select id="tr-mode">
-          <option value="forward">Forward (left to right)</option>
-          <option value="backward">Backward (right to left)</option>
-          <option value="everyN">Every 2nd element</option>
-          <option value="findMin">Find minimum</option>
-          <option value="findMax">Find maximum</option>
-          <option value="sumAll">Sum all elements</option>
-          <option value="reverse">Reverse in-place</option>
-        </select>
-        <button class="btn btn-primary" onclick="startTraversal()">Run</button>
-        <button class="btn" onclick="resetTraversal()">Reset</button>
+      <div class="slabel">Your Working Array</div>
+      <div class="live-array" id="op-live-array"></div>
+      <div id="op-ptrs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;min-height:18px"></div>
+      <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="opReset()">↺ Reset to default</button>
+        <button class="btn btn-ghost btn-sm" onclick="opRandomize()">🎲 Randomize</button>
+        <button class="btn btn-ghost btn-sm" onclick="opClear()">🗑 Clear</button>
       </div>
-      <div class="speed-row">
-        <span>Speed:</span><input type="range" id="tr-spd" min="1" max="5" value="3" oninput="updSpd('tr-spd','tr-spdl')">
-        <span id="tr-spdl">Medium</span>
-      </div>
+      <div class="step-box" style="margin-top:1rem"><div class="step-lbl">Operation Result</div><div class="step-msg" id="op-msg">Perform an operation below to see the result</div></div>
     </div>
-    <div class="card">
-      <div class="section-label">Visualization</div>
-      <div class="cells" id="tr-cells"></div>
-      <div class="ptrs" id="tr-ptrs"></div>
-      <div class="result-box"><div class="step-lbl">Result</div><div class="result-val" id="tr-result">—</div></div>
-      <div class="step-box"><div class="step-lbl">Current step</div><div class="step-msg" id="tr-msg">Select a traversal mode and click Run</div></div>
-      <div class="section-label">Step log</div>
-      <div class="log" id="tr-log"></div>
+
+    <!-- Operations Grid -->
+    <div class="op-grid">
+
+      <!-- INSERT -->
+      <div class="op-card" style="border-left:3px solid var(--green)">
+        <div class="op-card-title" style="color:var(--green)">➕ Insert Element</div>
+        <div class="algo-desc" style="font-size:12px;margin-bottom:10px">Inserts a value at a given index. Elements from that index onward shift right by one position. Time: O(n) — shifting takes linear time.</div>
+        <div class="controls-row">
+          <div class="input-group"><div class="input-label">Value</div><input type="number" id="op-ins-val" value="42" style="width:80px"></div>
+          <div class="input-group"><div class="input-label">At Index</div><input type="number" id="op-ins-idx" value="2" style="width:80px"></div>
+        </div>
+        <button class="btn btn-teal btn-sm" onclick="opInsert()" style="width:100%">Insert →</button>
+        <div class="op-result" id="op-ins-result"></div>
+      </div>
+
+      <!-- DELETE BY INDEX -->
+      <div class="op-card" style="border-left:3px solid var(--red)">
+        <div class="op-card-title" style="color:var(--red)">🗑 Delete by Index</div>
+        <div class="algo-desc" style="font-size:12px;margin-bottom:10px">Removes the element at a specific index. Elements after it shift left to fill the gap. Time: O(n) for the shift. Accessing the element itself is O(1).</div>
+        <div class="controls-row">
+          <div class="input-group"><div class="input-label">Index</div><input type="number" id="op-del-idx" value="0" style="width:80px"></div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="opDeleteByIndex()" style="width:100%">Delete →</button>
+        <div class="op-result" id="op-del-result"></div>
+      </div>
+
+      <!-- DELETE BY VALUE -->
+      <div class="op-card" style="border-left:3px solid var(--coral)">
+        <div class="op-card-title" style="color:var(--coral)">🔎 Delete by Value</div>
+        <div class="algo-desc" style="font-size:12px;margin-bottom:10px">Finds the first occurrence of a value using linear search, then removes it and shifts remaining elements. Combined O(n) for search + shift.</div>
+        <div class="controls-row">
+          <div class="input-group"><div class="input-label">Value</div><input type="number" id="op-delv-val" value="9" style="width:80px"></div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--coral-l);color:var(--coral);border-color:rgba(255,107,74,0.3);width:100%" onclick="opDeleteByValue()">Find &amp; Delete →</button>
+        <div class="op-result" id="op-delv-result"></div>
+      </div>
+
+      <!-- MERGE TWO ARRAYS -->
+      <div class="op-card" style="border-left:3px solid var(--blue)">
+        <div class="op-card-title" style="color:var(--blue)">⊕ Merge Arrays</div>
+        <div class="algo-desc" style="font-size:12px;margin-bottom:10px">Concatenates a second array onto the current working array. Creates a new array containing all elements of both. Time: O(n+m) where n and m are the array lengths.</div>
+        <div class="controls-row">
+          <div class="input-group"><div class="input-label">Array to Merge</div><input type="text" id="op-merge-arr" value="20, 30, 40"></div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--blue-l);color:var(--blue);border-color:rgba(74,158,255,0.3);width:100%" onclick="opMerge()">Merge →</button>
+        <div class="op-result" id="op-merge-result"></div>
+      </div>
+
+      <!-- TRAVERSAL -->
+      <div class="op-card" style="border-left:3px solid var(--violet);grid-column:1/-1">
+        <div class="op-card-title" style="color:var(--violet)">🔄 Array Traversal</div>
+        <div class="algo-desc" style="font-size:12px;margin-bottom:10px">Visit each element in a chosen pattern. The foundation of nearly every algorithm — searching, summing, transforming all start with traversal.</div>
+        <div class="controls-row">
+          <select id="op-trav-mode" style="flex:1">
+            <option value="forward">Forward (left → right)</option>
+            <option value="backward">Backward (right → left)</option>
+            <option value="everyN">Every 2nd element (even indices)</option>
+            <option value="findMin">Find minimum value</option>
+            <option value="findMax">Find maximum value</option>
+            <option value="sumAll">Sum all elements</option>
+            <option value="reverse">Reverse in-place</option>
+          </select>
+          <div class="speed-row">
+            <span>Speed</span>
+            <input type="range" id="op-spd" min="1" max="5" value="3" oninput="updSpd('op-spd','op-spdl')" style="width:80px">
+            <span class="speed-label" id="op-spdl">Medium</span>
+          </div>
+          <button class="btn btn-sm" style="background:var(--violet);color:white;border-color:var(--violet)" onclick="startTraversal()">▶ Run</button>
+          <button class="btn btn-ghost btn-sm" onclick="stopTraversal()">■ Stop</button>
+        </div>
+        <div id="op-trav-result" style="font-family:var(--font-mono);font-size:13px;color:var(--teal);min-height:20px;margin-top:8px;padding:8px;background:var(--bg3);border-radius:var(--r)">—</div>
+        <div class="slabel" style="margin-top:12px">Traversal Log</div>
+        <div class="log" id="op-log"></div>
+      </div>
     </div>
   </div>
-</div>
+
+</div><!-- /app -->
 
 <script>
-const spdMs = [0, 950, 650, 380, 180, 70];
-const spdLbls = ['','Slow','Slower','Medium','Fast','Very fast'];
-function updSpd(rid, lid) { document.getElementById(lid).textContent = spdLbls[document.getElementById(rid).value]; }
-function spd(rid) { return spdMs[document.getElementById(rid).value]; }
-function showSec(name, btn) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('sec-' + name).classList.add('active');
-  btn.classList.add('active');
+// ============================================================
+// UTILITIES
+// ============================================================
+const spdMs=[0,900,600,350,160,60];
+const spdLbls=['','Slow','Slower','Medium','Fast','Very fast'];
+function updSpd(r,l){document.getElementById(l).textContent=spdLbls[document.getElementById(r).value]}
+function spd(r){return spdMs[document.getElementById(r).value]}
+function sleep(ms){return new Promise(res=>setTimeout(res,ms))}
+function parseArr(id){return document.getElementById(id).value.split(',').map(v=>parseInt(v.trim())).filter(v=>!isNaN(v))}
+function addLog(id,n,msg){
+  const l=document.getElementById(id);
+  const d=document.createElement('div');d.className='log-e';
+  d.innerHTML=`<span class="log-n">Step ${n}</span>${msg}`;
+  l.appendChild(d);l.scrollTop=l.scrollHeight;
 }
-function parseArr(id) { return document.getElementById(id).value.split(',').map(v=>parseInt(v.trim())).filter(v=>!isNaN(v)); }
-function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
-function addLog(id, n, msg) {
-  const l = document.getElementById(id);
-  const d = document.createElement('div');
-  d.className = 'log-e';
-  d.innerHTML = `<span class="log-n">Step ${n}</span>${msg}`;
-  l.appendChild(d); l.scrollTop = l.scrollHeight;
+function clearLog(id){document.getElementById(id).innerHTML=''}
+function hlPs(psId,ln){
+  document.querySelectorAll(`#${psId} .ps`).forEach(el=>el.classList.remove('act'));
+  const el=document.querySelector(`#${psId} [data-l="${ln}"]`);
+  if(el)el.classList.add('act');
 }
-function clearLog(id) { document.getElementById(id).innerHTML = ''; }
-function hlPs(psId, lineNum) {
-  document.querySelectorAll(`#${psId} .ps`).forEach(el => el.classList.remove('act'));
-  const el = document.querySelector(`#${psId} [data-l="${lineNum}"]`);
-  if (el) el.classList.add('act');
-}
-function renderCells(cId, arr, states, pId, ptrs) {
-  document.getElementById(cId).innerHTML = arr.map((v,i) => {
-    const st = states[i] || 'def';
-    return `<div class="cell ${st}">${v}<span class="cell-idx">${i}</span></div>`;
+function renderBars(cId,arr,states){
+  const mx=Math.max(...arr,1);
+  document.getElementById(cId).innerHTML=arr.map((v,i)=>{
+    const h=Math.max(24,Math.round((v/mx)*160));
+    const st=states[i]||'def';
+    return `<div class="bar-wrap"><div class="bar ${st}" style="height:${h}px">${v}</div><div class="bar-lbl">${i}</div></div>`;
   }).join('');
-  if (pId) {
-    document.getElementById(pId).innerHTML = arr.map((_,i) => {
-      const p = ptrs.find(pp => pp.i === i);
+}
+function renderCells(cId,arr,states,pId,ptrs){
+  document.getElementById(cId).innerHTML=arr.map((v,i)=>{
+    const st=states[i]||'def';
+    return `<div class="cell ${st}">${v}<span class="cidx2">${i}</span></div>`;
+  }).join('');
+  if(pId){
+    document.getElementById(pId).innerHTML=arr.map((_,i)=>{
+      const p=ptrs&&ptrs.find(pp=>pp.i===i);
       return `<div class="ptr ${p?p.c:''}">${p?p.l:''}</div>`;
     }).join('');
   }
 }
-function renderBars(cId, arr, states) {
-  const mx = Math.max(...arr);
-  document.getElementById(cId).innerHTML = arr.map((v,i) => {
-    const h = Math.max(22, Math.round((v/mx)*140));
-    const st = states[i] || 'def';
-    return `<div class="bar-wrap"><div class="bar ${st}" style="height:${h}px">${v}</div><div class="bar-lbl">${i}</div></div>`;
-  }).join('');
+function setStat(id,val){const el=document.getElementById(id);if(el)el.textContent=val}
+function showSec(name,btn,cls){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>{t.classList.remove('active','active-teal','active-coral','active-blue','active-amber')});
+  document.getElementById('sec-'+name).classList.add('active');
+  btn.classList.add(cls);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-// ---- LINEAR SEARCH ----
-let lsRun = false;
-function resetLinear() {
-  lsRun = false;
-  const arr = parseArr('ls-arr');
-  renderCells('ls-cells', arr, [], 'ls-ptrs', []);
-  document.getElementById('ls-msg').textContent = 'Enter an array and target, then click Search';
-  clearLog('ls-log');
-  document.querySelectorAll('#ls-ps .ps').forEach(el => el.classList.remove('act'));
+// ============================================================
+// LINEAR SEARCH
+// ============================================================
+let lsRun=false;
+function resetLinear(){
+  lsRun=false;
+  renderCells('ls-cells',parseArr('ls-arr'),[],null,[]);
+  document.getElementById('ls-msg').textContent='Configure and click Search to begin';
+  clearLog('ls-log');setStat('ls-comparisons',0);setStat('ls-result-idx','—');
+  document.querySelectorAll('#ls-ps .ps').forEach(el=>el.classList.remove('act'));
 }
-async function startLinear() {
-  lsRun = false; await sleep(50); lsRun = true;
-  const arr = parseArr('ls-arr');
-  const tgt = parseInt(document.getElementById('ls-tgt').value);
-  if (!arr.length || isNaN(tgt)) return;
-  clearLog('ls-log');
-  const states = new Array(arr.length).fill('def');
-  renderCells('ls-cells', arr, states, 'ls-ptrs', []);
-  document.getElementById('ls-msg').textContent = `Searching for ${tgt} in [${arr.join(', ')}]`;
+async function startLinear(){
+  lsRun=false;await sleep(50);lsRun=true;
+  const arr=parseArr('ls-arr');
+  const tgt=parseInt(document.getElementById('ls-tgt').value);
+  if(!arr.length||isNaN(tgt))return;
+  clearLog('ls-log');setStat('ls-comparisons',0);setStat('ls-result-idx','—');
+  const states=new Array(arr.length).fill('def');
+  renderCells('ls-cells',arr,states,null,[]);
+  document.getElementById('ls-msg').textContent=`Searching for ${tgt} in [${arr.join(', ')}]`;
   await sleep(spd('ls-spd'));
-  for (let i = 0; i < arr.length; i++) {
-    if (!lsRun) return;
-    states[i] = 'cmp';
-    renderCells('ls-cells', arr, states, 'ls-ptrs', [{i, l:'i', c:'cur'}]);
-    hlPs('ls-ps', 2);
-    document.getElementById('ls-msg').textContent = `Checking index ${i}: arr[${i}] = ${arr[i]}. Is ${arr[i]} == ${tgt}?`;
-    addLog('ls-log', i+1, `Check arr[${i}] = ${arr[i]} — ${arr[i]===tgt ? '✓ Match!' : '✗ No match'}`);
+  for(let i=0;i<arr.length;i++){
+    if(!lsRun)return;
+    states[i]='cmp';
+    renderCells('ls-cells',arr,states,'ls-ptrs',[{i,l:'i',c:'cur'}]);
+    hlPs('ls-ps',2);setStat('ls-comparisons',i+1);
+    document.getElementById('ls-msg').textContent=`Checking arr[${i}] = ${arr[i]} — is ${arr[i]} == ${tgt}?`;
+    addLog('ls-log',i+1,`Check arr[${i}]=${arr[i]} → ${arr[i]===tgt?'✓ MATCH!':'✗ no match'}`);
     await sleep(spd('ls-spd'));
-    if (!lsRun) return;
-    if (arr[i] === tgt) {
-      states[i] = 'fnd';
-      renderCells('ls-cells', arr, states, 'ls-ptrs', [{i, l:'found', c:'cur'}]);
-      hlPs('ls-ps', 3);
-      document.getElementById('ls-msg').textContent = `✓ Found ${tgt} at index ${i}! Took ${i+1} comparison${i>0?'s':''}.`;
-      addLog('ls-log', i+2, `Found ${tgt} at index ${i}! Return ${i}.`);
-      return;
+    if(!lsRun)return;
+    if(arr[i]===tgt){
+      states[i]='fnd';
+      renderCells('ls-cells',arr,states,'ls-ptrs',[{i,l:'found',c:'cur'}]);
+      hlPs('ls-ps',3);setStat('ls-result-idx',i);
+      document.getElementById('ls-msg').textContent=`✓ Found ${tgt} at index ${i}! Took ${i+1} comparison${i>0?'s':''}.`;
+      addLog('ls-log',i+2,`✓ Found at index ${i}! return ${i}`);
+      showToast(`Found ${tgt} at index ${i} in ${i+1} steps`);return;
     }
-    states[i] = 'excl';
+    states[i]='excl';
   }
-  if (!lsRun) return;
-  hlPs('ls-ps', 4);
-  document.getElementById('ls-msg').textContent = `✗ ${tgt} not found after ${arr.length} comparisons. Returning -1.`;
-  addLog('ls-log', arr.length+1, `${tgt} not found. Return -1.`);
+  if(!lsRun)return;
+  hlPs('ls-ps',4);
+  document.getElementById('ls-msg').textContent=`✗ ${tgt} not found after checking all ${arr.length} elements. return -1`;
+  addLog('ls-log',arr.length+1,`${tgt} not in array → return -1`);
+  showToast(`${tgt} not found after ${arr.length} comparisons`);
 }
 
-// ---- BINARY SEARCH ----
-let bsRun = false;
-function resetBinary() {
-  bsRun = false;
-  const arr = parseArr('bs-arr');
-  renderCells('bs-cells', arr, [], 'bs-ptrs', []);
-  document.getElementById('bs-msg').textContent = 'Enter a sorted array and target, then click Search';
-  clearLog('bs-log');
+// ============================================================
+// BINARY SEARCH
+// ============================================================
+let bsRun=false;
+function resetBinary(){
+  bsRun=false;
+  renderCells('bs-cells',parseArr('bs-arr'),[],null,[]);
+  document.getElementById('bs-msg').textContent='Configure and click Search to begin';
+  clearLog('bs-log');setStat('bs-steps',0);setStat('bs-eliminated',0);setStat('bs-result-idx','—');
 }
-async function startBinary() {
-  bsRun = false; await sleep(50); bsRun = true;
-  const arr = parseArr('bs-arr');
-  const tgt = parseInt(document.getElementById('bs-tgt').value);
-  if (!arr.length || isNaN(tgt)) return;
-  clearLog('bs-log');
-  let lo = 0, hi = arr.length - 1, step = 0;
-  const mkStates = (lo, hi, mid) => arr.map((_,i) => {
-    if (i < lo || i > hi) return 'excl';
-    if (i === mid) return 'pvt';
-    return 'def';
+async function startBinary(){
+  bsRun=false;await sleep(50);bsRun=true;
+  const arr=parseArr('bs-arr');
+  const tgt=parseInt(document.getElementById('bs-tgt').value);
+  if(!arr.length||isNaN(tgt))return;
+  clearLog('bs-log');setStat('bs-steps',0);setStat('bs-eliminated',0);setStat('bs-result-idx','—');
+  let lo=0,hi=arr.length-1,step=0,elim=0;
+  const mkS=(lo,hi,mid)=>arr.map((_,i)=>{
+    if(i<lo||i>hi)return'excl';if(i===mid)return'pvt';return'def';
   });
-  renderCells('bs-cells', arr, arr.map(()=>'def'), 'bs-ptrs', []);
-  document.getElementById('bs-msg').textContent = `Searching for ${tgt}. Range: [0, ${arr.length-1}]`;
+  renderCells('bs-cells',arr,arr.map(()=>'def'),'bs-ptrs',[]);
+  document.getElementById('bs-msg').textContent=`Binary search for ${tgt}. Active range: [0, ${arr.length-1}]`;
   await sleep(spd('bs-spd'));
-  while (lo <= hi) {
-    if (!bsRun) return;
-    step++;
-    const mid = Math.floor((lo + hi) / 2);
-    renderCells('bs-cells', arr, mkStates(lo,hi,mid), 'bs-ptrs', [
-      {i:lo,l:'L',c:'low'},{i:mid,l:'M',c:'mid'},{i:hi,l:'H',c:'high'}
-    ]);
-    hlPs('bs-ps', 3);
-    document.getElementById('bs-msg').textContent = `Step ${step}: lo=${lo}, hi=${hi}, mid=${mid}. arr[${mid}]=${arr[mid]} vs ${tgt}.`;
-    addLog('bs-log', step, `Range [${lo}..${hi}] — mid=${mid}, arr[${mid}]=${arr[mid]} vs ${tgt}`);
+  while(lo<=hi){
+    if(!bsRun)return;
+    step++;const mid=Math.floor((lo+hi)/2);
+    elim=lo+(arr.length-1-hi);setStat('bs-steps',step);setStat('bs-eliminated',elim);
+    renderCells('bs-cells',arr,mkS(lo,hi,mid),'bs-ptrs',[{i:lo,l:'L',c:'low'},{i:mid,l:'M',c:'mid'},{i:hi,l:'H',c:'high'}]);
+    hlPs('bs-ps',3);
+    document.getElementById('bs-msg').textContent=`Step ${step}: range [${lo}..${hi}] → mid=${mid}, arr[${mid}]=${arr[mid]} vs ${tgt}`;
+    addLog('bs-log',step,`Range [${lo}..${hi}], mid=${mid}, arr[${mid}]=${arr[mid]}`);
     await sleep(spd('bs-spd'));
-    if (!bsRun) return;
-    if (arr[mid] === tgt) {
-      const s = mkStates(lo,hi,mid); s[mid]='fnd';
-      renderCells('bs-cells', arr, s, 'bs-ptrs', [{i:mid,l:'found',c:'cur'}]);
-      hlPs('bs-ps', 4);
-      document.getElementById('bs-msg').textContent = `✓ Found ${tgt} at index ${mid} in ${step} step${step>1?'s':''}!`;
-      addLog('bs-log', step+1, `✓ Found at index ${mid}!`);
-      return;
-    } else if (arr[mid] < tgt) {
-      hlPs('bs-ps', 5);
-      document.getElementById('bs-msg').textContent = `${arr[mid]} < ${tgt} → search RIGHT half. New lo = ${mid+1}`;
-      addLog('bs-log', step, `${arr[mid]} < ${tgt} → eliminate left half, lo = ${mid+1}`);
-      lo = mid + 1;
+    if(!bsRun)return;
+    if(arr[mid]===tgt){
+      const s=mkS(lo,hi,mid);s[mid]='fnd';
+      renderCells('bs-cells',arr,s,'bs-ptrs',[{i:mid,l:'found',c:'cur'}]);
+      hlPs('bs-ps',4);setStat('bs-result-idx',mid);setStat('bs-eliminated',arr.length-1);
+      document.getElementById('bs-msg').textContent=`✓ Found ${tgt} at index ${mid} in only ${step} step${step>1?'s':''}!`;
+      addLog('bs-log',step+1,`✓ Found at index ${mid}! return ${mid}`);
+      showToast(`Found ${tgt} at index ${mid} in ${step} steps (vs ${arr.length} for linear)`);return;
+    } else if(arr[mid]<tgt){
+      hlPs('bs-ps',5);
+      document.getElementById('bs-msg').textContent=`${arr[mid]} < ${tgt} → discard LEFT half, new low=${mid+1}`;
+      addLog('bs-log',step,`${arr[mid]} < ${tgt} → low = ${mid+1}`);lo=mid+1;
     } else {
-      hlPs('bs-ps', 6);
-      document.getElementById('bs-msg').textContent = `${arr[mid]} > ${tgt} → search LEFT half. New hi = ${mid-1}`;
-      addLog('bs-log', step, `${arr[mid]} > ${tgt} → eliminate right half, hi = ${mid-1}`);
-      hi = mid - 1;
+      hlPs('bs-ps',6);
+      document.getElementById('bs-msg').textContent=`${arr[mid]} > ${tgt} → discard RIGHT half, new high=${mid-1}`;
+      addLog('bs-log',step,`${arr[mid]} > ${tgt} → high = ${mid-1}`);hi=mid-1;
     }
     await sleep(spd('bs-spd'));
   }
-  if (!bsRun) return;
-  renderCells('bs-cells', arr, arr.map(()=>'excl'), 'bs-ptrs', []);
-  hlPs('bs-ps', 7);
-  document.getElementById('bs-msg').textContent = `✗ ${tgt} not found after ${step} steps. Returning -1.`;
-  addLog('bs-log', step+1, `Not found. Return -1.`);
+  if(!bsRun)return;
+  renderCells('bs-cells',arr,arr.map(()=>'excl'),'bs-ptrs',[]);
+  hlPs('bs-ps',7);
+  document.getElementById('bs-msg').textContent=`✗ ${tgt} not found after ${step} steps. return -1`;
+  addLog('bs-log',step+1,`Not found → return -1`);
+  showToast(`${tgt} not found — all ${arr.length} elements eliminated`);
 }
 
-// ---- BUBBLE SORT ----
-let bbRun = false;
-function resetBubble() {
-  bbRun = false;
-  const arr = parseArr('bb-arr');
-  if (arr.length) renderBars('bb-bars', arr, []);
-  document.getElementById('bb-msg').textContent = 'Enter numbers and click Sort to begin';
+// ============================================================
+// BUBBLE SORT
+// ============================================================
+let bbRun=false;
+function resetBubble(){bbRun=false;const arr=parseArr('bb-arr');if(arr.length)renderBars('bb-bars',arr,[]);document.getElementById('bb-msg').textContent='Enter numbers and click Sort';clearLog('bb-log');setStat('bb-swaps',0);setStat('bb-passes',0);setStat('bb-comparisons',0)}
+function randomBubble(){document.getElementById('bb-arr').value=Array.from({length:9},()=>1+Math.floor(Math.random()*30)).join(', ');resetBubble()}
+async function startBubble(){
+  bbRun=false;await sleep(50);bbRun=true;
+  let arr=parseArr('bb-arr');if(!arr.length)return;
   clearLog('bb-log');
-}
-function randomBubble() {
-  const n = 8 + Math.floor(Math.random()*4);
-  document.getElementById('bb-arr').value = Array.from({length:n},()=>1+Math.floor(Math.random()*20)).join(', ');
-  resetBubble();
-}
-async function startBubble() {
-  bbRun = false; await sleep(50); bbRun = true;
-  let arr = parseArr('bb-arr');
-  if (!arr.length) return;
-  clearLog('bb-log');
-  const n = arr.length;
-  const states = new Array(n).fill('def');
-  renderBars('bb-bars', arr, states);
-  let step = 0, totalSwaps = 0;
-  for (let i = 0; i < n-1; i++) {
-    if (!bbRun) return;
-    let swapped = false;
-    hlPs('bb-ps', 1);
-    document.getElementById('bb-msg').textContent = `Pass ${i+1}: scan positions 0 to ${n-i-2}. Largest unsorted bubbles to index ${n-i-1}.`;
-    for (let j = 0; j < n-i-1; j++) {
-      if (!bbRun) return;
-      step++;
-      const s = new Array(n).fill('def');
-      for (let k = n-i; k < n; k++) s[k] = 'srt';
-      s[j] = 'cmp'; s[j+1] = 'cmp';
-      hlPs('bb-ps', 4);
-      renderBars('bb-bars', arr, s);
-      document.getElementById('bb-msg').textContent = `Compare arr[${j}]=${arr[j]} and arr[${j+1}]=${arr[j+1]}. ${arr[j]>arr[j+1]?'Swap!':'No swap needed.'}`;
-      await sleep(spd('bb-spd'));
-      if (!bbRun) return;
-      if (arr[j] > arr[j+1]) {
-        swapped = true; totalSwaps++;
-        s[j] = 'swp'; s[j+1] = 'swp';
-        hlPs('bb-ps', 5);
-        renderBars('bb-bars', arr, s);
-        addLog('bb-log', step, `Swap arr[${j}]=${arr[j]} ↔ arr[${j+1}]=${arr[j+1]}`);
-        await sleep(spd('bb-spd'));
-        if (!bbRun) return;
-        [arr[j], arr[j+1]] = [arr[j+1], arr[j]];
-        renderBars('bb-bars', arr, s);
-        await sleep(spd('bb-spd') * 0.4);
-      } else {
-        addLog('bb-log', step, `arr[${j}]=${arr[j]} ≤ arr[${j+1}]=${arr[j+1]}, no swap`);
-      }
+  const n=arr.length;let totalSwaps=0,totalComps=0,step=0;
+  const states=new Array(n).fill('def');renderBars('bb-bars',arr,states);
+  for(let i=0;i<n-1;i++){
+    if(!bbRun)return;
+    let swapped=false;setStat('bb-passes',i+1);hlPs('bb-ps',1);
+    document.getElementById('bb-msg').textContent=`Pass ${i+1}: scanning positions 0→${n-i-2}`;
+    for(let j=0;j<n-i-1;j++){
+      if(!bbRun)return;
+      step++;totalComps++;setStat('bb-comparisons',totalComps);
+      const s=new Array(n).fill('def');for(let k=n-i;k<n;k++)s[k]='srt';s[j]='cmp';s[j+1]='cmp';
+      hlPs('bb-ps',4);renderBars('bb-bars',arr,s);
+      document.getElementById('bb-msg').textContent=`Compare arr[${j}]=${arr[j]} vs arr[${j+1}]=${arr[j+1]} → ${arr[j]>arr[j+1]?'SWAP!':'no swap'}`;
+      await sleep(spd('bb-spd'));if(!bbRun)return;
+      if(arr[j]>arr[j+1]){
+        swapped=true;totalSwaps++;setStat('bb-swaps',totalSwaps);
+        s[j]='swp';s[j+1]='swp';hlPs('bb-ps',5);renderBars('bb-bars',arr,s);
+        addLog('bb-log',step,`Swap arr[${j}]=${arr[j]} ↔ arr[${j+1}]=${arr[j+1]}`);
+        await sleep(spd('bb-spd'));if(!bbRun)return;
+        [arr[j],arr[j+1]]=[arr[j+1],arr[j]];renderBars('bb-bars',arr,s);
+        await sleep(spd('bb-spd')*0.4);
+      } else {addLog('bb-log',step,`arr[${j}]=${arr[j]} ≤ arr[${j+1}]=${arr[j+1]}, no swap`)}
     }
-    const s2 = new Array(n).fill('def');
-    for (let k = n-i-1; k < n; k++) s2[k] = 'srt';
-    renderBars('bb-bars', arr, s2);
-    if (!swapped) {
-      hlPs('bb-ps', 7);
-      document.getElementById('bb-msg').textContent = `No swaps in pass ${i+1} — array is sorted! Early termination.`;
-      addLog('bb-log', step+1, `Pass ${i+1}: no swaps → sorted early!`);
-      break;
-    }
+    const sf=new Array(n).fill('def');for(let k=n-i-1;k<n;k++)sf[k]='srt';renderBars('bb-bars',arr,sf);
+    if(!swapped){hlPs('bb-ps',7);document.getElementById('bb-msg').textContent=`No swaps in pass ${i+1} — early exit! Array is sorted.`;addLog('bb-log',step+1,`Pass ${i+1}: 0 swaps → sorted early!`);break}
   }
-  if (!bbRun) return;
-  renderBars('bb-bars', arr, new Array(n).fill('srt'));
-  document.getElementById('bb-msg').textContent = `✓ Sorted! Result: [${arr.join(', ')}]. Total swaps: ${totalSwaps}.`;
-  addLog('bb-log', step+1, `Done! [${arr.join(', ')}] — ${totalSwaps} swaps total.`);
+  if(!bbRun)return;
+  renderBars('bb-bars',arr,new Array(n).fill('srt'));
+  document.getElementById('bb-msg').textContent=`✓ Done! [${arr.join(', ')}] — ${totalSwaps} swaps, ${totalComps} comparisons`;
+  addLog('bb-log',step+1,`Sorted: [${arr.join(', ')}]`);
+  showToast(`Sorted in ${totalSwaps} swaps, ${totalComps} comparisons`);
 }
 
-// ---- MERGE SORT ----
-let msRun = false;
-function resetMerge() {
-  msRun = false;
-  const arr = parseArr('ms-arr');
-  if (arr.length) renderBars('ms-bars', arr, []);
-  document.getElementById('ms-tree').innerHTML = '';
-  document.getElementById('ms-msg').textContent = 'Enter numbers and click Sort to begin';
-  clearLog('ms-log');
-}
-function randomMerge() {
-  const n = 6 + Math.floor(Math.random()*4);
-  document.getElementById('ms-arr').value = Array.from({length:n},()=>1+Math.floor(Math.random()*20)).join(', ');
-  resetMerge();
-}
-function buildLevels(arr) {
-  const levels = [[arr.slice()]];
-  function split(sub, level) {
-    if (sub.length <= 1) return;
-    const mid = Math.floor(sub.length/2);
-    if (!levels[level]) levels[level] = [];
-    levels[level].push(sub.slice(0,mid), sub.slice(mid));
-    split(sub.slice(0,mid), level+1);
-    split(sub.slice(mid), level+1);
+// ============================================================
+// SELECTION SORT
+// ============================================================
+let ssRun=false;
+function resetSelection(){ssRun=false;const arr=parseArr('ss-arr');if(arr.length)renderBars('ss-bars',arr,[]);document.getElementById('ss-msg').textContent='Enter numbers and click Sort';clearLog('ss-log');setStat('ss-swaps',0);setStat('ss-comparisons',0);setStat('ss-pass',0)}
+function randomSelection(){document.getElementById('ss-arr').value=Array.from({length:8},()=>1+Math.floor(Math.random()*99)).join(', ');resetSelection()}
+async function startSelection(){
+  ssRun=false;await sleep(50);ssRun=true;
+  let arr=parseArr('ss-arr');if(!arr.length)return;
+  clearLog('ss-log');
+  const n=arr.length;let totalSwaps=0,totalComps=0,step=0;
+  renderBars('ss-bars',arr,new Array(n).fill('def'));
+  for(let i=0;i<n-1;i++){
+    if(!ssRun)return;
+    setStat('ss-pass',i+1);hlPs('ss-ps',1);
+    document.getElementById('ss-msg').textContent=`Pass ${i+1}: finding minimum in unsorted region [${i}..${n-1}]`;
+    let minIdx=i;
+    hlPs('ss-ps',2);
+    const s0=new Array(n).fill('def');for(let k=0;k<i;k++)s0[k]='srt';s0[i]='sel';
+    renderBars('ss-bars',arr,s0);addLog('ss-log',++step,`Pass ${i+1}: assume arr[${i}]=${arr[i]} is minimum`);
+    await sleep(spd('ss-spd'));
+    for(let j=i+1;j<n;j++){
+      if(!ssRun)return;
+      totalComps++;setStat('ss-comparisons',totalComps);hlPs('ss-ps',3);
+      const s=new Array(n).fill('def');for(let k=0;k<i;k++)s[k]='srt';s[minIdx]='sel';s[j]='cmp';
+      renderBars('ss-bars',arr,s);
+      const isNew=arr[j]<arr[minIdx];
+      document.getElementById('ss-msg').textContent=`Compare arr[${j}]=${arr[j]} vs current min arr[${minIdx}]=${arr[minIdx]} → ${isNew?'New minimum!':'not smaller'}`;
+      addLog('ss-log',++step,`arr[${j}]=${arr[j]} vs min arr[${minIdx}]=${arr[minIdx]} → ${isNew?`new min!`:`no change`}`);
+      hlPs('ss-ps',isNew?5:4);
+      if(isNew)minIdx=j;
+      await sleep(spd('ss-spd'));
+    }
+    if(minIdx!==i){
+      hlPs('ss-ps',7);totalSwaps++;setStat('ss-swaps',totalSwaps);
+      const s=new Array(n).fill('def');for(let k=0;k<i;k++)s[k]='srt';s[i]='swp';s[minIdx]='swp';
+      renderBars('ss-bars',arr,s);
+      document.getElementById('ss-msg').textContent=`Swap arr[${i}]=${arr[i]} ↔ arr[${minIdx}]=${arr[minIdx]} — place minimum at position ${i}`;
+      addLog('ss-log',++step,`Swap arr[${i}]=${arr[i]} ↔ arr[${minIdx}]=${arr[minIdx]}`);
+      await sleep(spd('ss-spd'));if(!ssRun)return;
+      [arr[i],arr[minIdx]]=[arr[minIdx],arr[i]];
+    } else {
+      addLog('ss-log',++step,`arr[${i}]=${arr[i]} already in correct position — no swap needed`);
+    }
+    const sf=new Array(n).fill('def');for(let k=0;k<=i;k++)sf[k]='srt';renderBars('ss-bars',arr,sf);
+    await sleep(spd('ss-spd')*0.5);
   }
-  split(arr, 1); return levels;
+  if(!ssRun)return;
+  renderBars('ss-bars',arr,new Array(n).fill('srt'));
+  document.getElementById('ss-msg').textContent=`✓ Done! [${arr.join(', ')}] — only ${totalSwaps} swap${totalSwaps!==1?'s':''} made!`;
+  addLog('ss-log',++step,`Sorted: [${arr.join(', ')}] — ${totalSwaps} swaps (vs up to ${Math.round(n*(n-1)/2)} for bubble)`);
+  showToast(`Sorted! Only ${totalSwaps} swaps (minimal)`);
 }
-function renderMergeTree(levels, hlLevel) {
-  document.getElementById('ms-tree').innerHTML = levels.map((level, li) =>
-    `<div class="merge-lvl">${level.map(chunk => {
-      const cls = li === hlLevel ? 'mg' : li < hlLevel ? 'sr' : '';
+
+// ============================================================
+// MERGE SORT
+// ============================================================
+let msRun=false;
+function resetMerge(){msRun=false;const arr=parseArr('ms-arr');if(arr.length)renderBars('ms-bars',arr,[]);document.getElementById('ms-tree').innerHTML='';document.getElementById('ms-msg').textContent='Enter numbers and click Sort';clearLog('ms-log')}
+function randomMerge(){document.getElementById('ms-arr').value=Array.from({length:7},()=>1+Math.floor(Math.random()*30)).join(', ');resetMerge()}
+function buildLevels(arr){
+  const levels=[[arr.slice()]];
+  function split(sub,level){
+    if(sub.length<=1)return;const mid=Math.floor(sub.length/2);
+    if(!levels[level])levels[level]=[];
+    levels[level].push(sub.slice(0,mid),sub.slice(mid));
+    split(sub.slice(0,mid),level+1);split(sub.slice(mid),level+1);
+  }
+  split(arr,1);return levels;
+}
+function renderMergeTree(levels,hlLevel){
+  document.getElementById('ms-tree').innerHTML=levels.map((level,li)=>
+    `<div class="merge-lvl">${level.map(chunk=>{
+      const cls=li===hlLevel?'mg':li<hlLevel?'sr':'';
       return `<div class="merge-chunk ${cls}">${chunk.map(v=>`<span>${v}</span>`).join('')}</div>`;
     }).join('')}</div>`
   ).join('');
 }
-async function startMerge() {
-  msRun = false; await sleep(50); msRun = true;
-  let arr = parseArr('ms-arr');
-  if (!arr.length) return;
+async function startMerge(){
+  msRun=false;await sleep(50);msRun=true;
+  let arr=parseArr('ms-arr');if(!arr.length)return;
   clearLog('ms-log');
-  const levels = buildLevels(arr);
-  renderBars('ms-bars', arr, []);
-  renderMergeTree(levels, -1);
-  document.getElementById('ms-msg').textContent = `Dividing [${arr.join(', ')}] recursively until single elements remain.`;
+  const levels=buildLevels(arr);
+  renderBars('ms-bars',arr,[]);renderMergeTree(levels,-1);
+  document.getElementById('ms-msg').textContent=`Splitting [${arr.join(', ')}] recursively...`;
   await sleep(spd('ms-spd'));
-  let step = 0;
-  for (let li = 0; li < levels.length; li++) {
-    if (!msRun) return;
-    step++;
-    renderMergeTree(levels, li);
-    const desc = li === 0 ? `Start: full array [${arr.join(', ')}]` : `Split level ${li}: ${levels[li].map(c=>'['+c.join(',')+']').join(' | ')}`;
-    document.getElementById('ms-msg').textContent = desc;
-    addLog('ms-log', step, desc);
+  let step=0;
+  for(let li=0;li<levels.length;li++){
+    if(!msRun)return;step++;
+    renderMergeTree(levels,li);
+    const desc=li===0?`Start: [${arr.join(', ')}]`:`Split level ${li}: ${levels[li].map(c=>'['+c.join(',')+']').join(' | ')}`;
+    document.getElementById('ms-msg').textContent=desc;addLog('ms-log',step,desc);
     await sleep(spd('ms-spd'));
   }
-  async function mergeSort(a, lo, hi) {
-    if (!msRun) return a;
-    if (a.length <= 1) return a;
-    const mid = Math.floor(a.length/2);
-    const left = await mergeSort(a.slice(0,mid), lo, lo+mid-1);
-    if (!msRun) return left;
-    const right = await mergeSort(a.slice(mid), lo+mid, hi);
-    if (!msRun) return right;
-    step++;
-    addLog('ms-log', step, `Merging [${left.join(',')}] + [${right.join(',')}]`);
-    document.getElementById('ms-msg').textContent = `Merging [${left.join(', ')}] and [${right.join(', ')}] in sorted order.`;
-    const s = new Array(arr.length).fill('def');
-    for (let k = lo; k <= hi; k++) s[k] = 'cmp';
-    renderBars('ms-bars', arr, s);
-    await sleep(spd('ms-spd'));
-    let i=0, j=0; const merged=[];
-    while (i<left.length && j<right.length) {
-      if (!msRun) return merged;
-      merged.push(left[i]<=right[j] ? left[i++] : right[j++]);
-    }
-    const result = merged.concat(left.slice(i)).concat(right.slice(j));
-    for (let k=0; k<result.length; k++) arr[lo+k] = result[k];
-    const s2 = new Array(arr.length).fill('def');
-    for (let k=lo; k<=hi; k++) s2[k]='srt';
-    renderBars('ms-bars', arr, s2);
-    addLog('ms-log', step, `Merged → [${result.join(', ')}]`);
-    await sleep(spd('ms-spd'));
-    return result;
+  async function mergeSort(a,lo,hi){
+    if(!msRun)return a;if(a.length<=1)return a;
+    const mid=Math.floor(a.length/2);
+    const left=await mergeSort(a.slice(0,mid),lo,lo+mid-1);if(!msRun)return left;
+    const right=await mergeSort(a.slice(mid),lo+mid,hi);if(!msRun)return right;
+    step++;addLog('ms-log',step,`Merging [${left.join(',')}] + [${right.join(',')}]`);
+    document.getElementById('ms-msg').textContent=`Merging [${left.join(', ')}] and [${right.join(', ')}]`;
+    const s=new Array(arr.length).fill('def');for(let k=lo;k<=hi;k++)s[k]='cmp';
+    renderBars('ms-bars',arr,s);await sleep(spd('ms-spd'));
+    let i=0,j=0;const merged=[];
+    while(i<left.length&&j<right.length){if(!msRun)return merged;merged.push(left[i]<=right[j]?left[i++]:right[j++])}
+    const result=merged.concat(left.slice(i)).concat(right.slice(j));
+    for(let k=0;k<result.length;k++)arr[lo+k]=result[k];
+    const s2=new Array(arr.length).fill('def');for(let k=lo;k<=hi;k++)s2[k]='srt';
+    renderBars('ms-bars',arr,s2);addLog('ms-log',step,`→ [${result.join(', ')}]`);
+    await sleep(spd('ms-spd'));return result;
   }
-  const work = arr.slice();
-  await mergeSort(work, 0, arr.length-1);
-  if (!msRun) return;
-  renderBars('ms-bars', arr, new Array(arr.length).fill('srt'));
-  document.getElementById('ms-msg').textContent = `✓ Sorted! Result: [${arr.join(', ')}]`;
-  addLog('ms-log', step+1, `Done! [${arr.join(', ')}]`);
+  const w=arr.slice();await mergeSort(w,0,arr.length-1);
+  if(!msRun)return;
+  renderBars('ms-bars',arr,new Array(arr.length).fill('srt'));
+  document.getElementById('ms-msg').textContent=`✓ Sorted! [${arr.join(', ')}]`;
+  addLog('ms-log',step+1,`Done! [${arr.join(', ')}]`);
+  showToast(`Merge sort complete: [${arr.join(', ')}]`);
 }
 
-// ---- ARRAY TRAVERSAL ----
-let trRun = false;
-function resetTraversal() {
-  trRun = false;
-  const arr = parseArr('tr-arr');
-  if (arr.length) renderCells('tr-cells', arr, [], 'tr-ptrs', []);
-  document.getElementById('tr-msg').textContent = 'Select a traversal mode and click Run';
-  document.getElementById('tr-result').textContent = '—';
-  clearLog('tr-log');
+// ============================================================
+// ARRAY OPERATIONS
+// ============================================================
+let opArr=[5,3,8,1,9,2,7];
+let trRun=false;
+
+function renderOpArray(states){
+  const max=Math.max(...opArr,1);
+  document.getElementById('op-live-array').innerHTML=opArr.map((v,i)=>{
+    const st=states&&states[i]?states[i]:'def';
+    return `<div class="live-cell ${st}">${v}<span class="cidx">${i}</span></div>`;
+  }).join('');
+  document.getElementById('op-ptrs').innerHTML='';
 }
-async function startTraversal() {
-  trRun = false; await sleep(50); trRun = true;
-  const arr = parseArr('tr-arr');
-  const mode = document.getElementById('tr-mode').value;
-  if (!arr.length) return;
-  clearLog('tr-log');
-  const states = new Array(arr.length).fill('def');
-  renderCells('tr-cells', arr, states, 'tr-ptrs', []);
-  document.getElementById('tr-result').textContent = '—';
-  let step = 0;
-  const descs = {
-    forward:`Forward: visit every element from index 0 to ${arr.length-1}.`,
-    backward:`Backward: visit every element from index ${arr.length-1} down to 0.`,
-    everyN:`Every 2nd element: visit only even indices — skips half the array.`,
-    findMin:`Find minimum: scan all elements, track the smallest seen so far.`,
-    findMax:`Find maximum: scan all elements, track the largest seen so far.`,
-    sumAll:`Sum all: accumulate a running total across every element.`,
-    reverse:`Reverse in-place: swap symmetric pairs — only ⌊n/2⌋ swaps needed!`,
-  };
-  document.getElementById('tr-msg').textContent = descs[mode];
-  await sleep(spd('tr-spd'));
-  if (mode === 'forward' || mode === 'backward') {
-    const idxs = mode==='forward' ? arr.map((_,i)=>i) : arr.map((_,i)=>arr.length-1-i);
-    const visited = [];
-    for (const i of idxs) {
-      if (!trRun) return;
-      step++;
-      const s = new Array(arr.length).fill('excl');
-      for (const j of visited) s[j] = 'srt';
-      s[i] = 'cur';
-      renderCells('tr-cells', arr, s, 'tr-ptrs', [{i, l:'i', c:'cur'}]);
-      document.getElementById('tr-msg').textContent = `Visiting arr[${i}] = ${arr[i]}`;
-      addLog('tr-log', step, `Visit arr[${i}] = ${arr[i]}`);
-      visited.push(i);
-      await sleep(spd('tr-spd'));
+function opReset(){trRun=false;opArr=[5,3,8,1,9,2,7];renderOpArray([]);document.getElementById('op-msg').textContent='Array reset to default';clearLog('op-log');document.getElementById('op-trav-result').textContent='—'}
+function opRandomize(){trRun=false;const n=6+Math.floor(Math.random()*5);opArr=Array.from({length:n},()=>1+Math.floor(Math.random()*50));renderOpArray([]);document.getElementById('op-msg').textContent=`New random array: [${opArr.join(', ')}]`;clearLog('op-log');document.getElementById('op-trav-result').textContent='—'}
+function opClear(){trRun=false;opArr=[];renderOpArray([]);document.getElementById('op-msg').textContent='Array cleared. Use Insert to add elements.';clearLog('op-log');document.getElementById('op-trav-result').textContent='—'}
+
+function opInsert(){
+  const val=parseInt(document.getElementById('op-ins-val').value);
+  const idx=parseInt(document.getElementById('op-ins-idx').value);
+  if(isNaN(val)){document.getElementById('op-ins-result').textContent='⚠ Enter a value';return}
+  const clampedIdx=Math.max(0,Math.min(isNaN(idx)?opArr.length:idx,opArr.length));
+  opArr.splice(clampedIdx,0,val);
+  const states=new Array(opArr.length).fill('def');
+  states[clampedIdx]='inserted';
+  renderOpArray(states);
+  setTimeout(()=>renderOpArray([]),700);
+  const msg=`Inserted ${val} at index ${clampedIdx}. Array is now [${opArr.join(', ')}]`;
+  document.getElementById('op-msg').textContent=msg;
+  document.getElementById('op-ins-result').textContent=`✓ Inserted ${val} at [${clampedIdx}]`;
+  showToast(`Inserted ${val} at index ${clampedIdx}`);
+}
+
+function opDeleteByIndex(){
+  const idx=parseInt(document.getElementById('op-del-idx').value);
+  if(isNaN(idx)||idx<0||idx>=opArr.length){document.getElementById('op-del-result').textContent=`⚠ Index ${idx} out of bounds (0–${opArr.length-1})`;return}
+  const states=new Array(opArr.length).fill('def');
+  states[idx]='deleted';renderOpArray(states);
+  setTimeout(()=>{
+    const removed=opArr.splice(idx,1)[0];
+    renderOpArray([]);
+    document.getElementById('op-del-result').textContent=`✓ Removed arr[${idx}]=${removed}`;
+    document.getElementById('op-msg').textContent=`Deleted arr[${idx}]=${removed}. Remaining: [${opArr.join(', ')}]`;
+    showToast(`Deleted arr[${idx}]=${removed}`);
+  },400);
+}
+
+function opDeleteByValue(){
+  const val=parseInt(document.getElementById('op-delv-val').value);
+  if(isNaN(val)){document.getElementById('op-delv-result').textContent='⚠ Enter a value';return}
+  const idx=opArr.indexOf(val);
+  if(idx===-1){document.getElementById('op-delv-result').textContent=`⚠ ${val} not found in array`;document.getElementById('op-msg').textContent=`${val} was not found in [${opArr.join(', ')}]`;return}
+  const states=new Array(opArr.length).fill('def');
+  states[idx]='deleted';renderOpArray(states);
+  setTimeout(()=>{
+    opArr.splice(idx,1);renderOpArray([]);
+    document.getElementById('op-delv-result').textContent=`✓ Found and removed ${val} at index ${idx}`;
+    document.getElementById('op-msg').textContent=`Found ${val} at index ${idx}, removed it. Remaining: [${opArr.join(', ')}]`;
+    showToast(`Removed ${val} (was at index ${idx})`);
+  },400);
+}
+
+function opMerge(){
+  const arr2=document.getElementById('op-merge-arr').value.split(',').map(v=>parseInt(v.trim())).filter(v=>!isNaN(v));
+  if(!arr2.length){document.getElementById('op-merge-result').textContent='⚠ Enter a valid array';return}
+  const prevLen=opArr.length;
+  opArr=opArr.concat(arr2);
+  const states=new Array(opArr.length).fill('def');
+  for(let i=prevLen;i<opArr.length;i++)states[i]='merged';
+  renderOpArray(states);
+  setTimeout(()=>renderOpArray([]),800);
+  document.getElementById('op-merge-result').textContent=`✓ Merged! New length: ${opArr.length}`;
+  document.getElementById('op-msg').textContent=`Merged [${arr2.join(', ')}] → New array: [${opArr.join(', ')}]`;
+  showToast(`Arrays merged! Length: ${opArr.length}`);
+}
+
+function stopTraversal(){trRun=false;document.getElementById('op-trav-result').textContent='Stopped.'}
+
+async function startTraversal(){
+  trRun=false;await sleep(50);trRun=true;
+  if(!opArr.length){document.getElementById('op-trav-result').textContent='Array is empty!';return}
+  const arr=opArr.slice();
+  const mode=document.getElementById('op-trav-mode').value;
+  const getSp=()=>spd('op-spd');
+  clearLog('op-log');document.getElementById('op-trav-result').textContent='Running...';
+  let step=0;
+  const states=new Array(arr.length).fill('def');renderOpArray(states);
+  if(mode==='forward'||mode==='backward'){
+    const idxs=mode==='forward'?arr.map((_,i)=>i):arr.map((_,i)=>arr.length-1-i);
+    const visited=[];
+    for(const i of idxs){
+      if(!trRun)return;step++;
+      const s=new Array(arr.length).fill('excl');for(const j of visited)s[j]='';s[i]='highlight';
+      renderOpArray(s);
+      addLog('op-log',step,`Visit arr[${i}] = ${arr[i]}`);
+      document.getElementById('op-trav-result').textContent=`Visiting index ${i} → value: ${arr[i]}`;
+      visited.push(i);await sleep(getSp());
     }
-    document.getElementById('tr-result').textContent = `Visited all ${arr.length} elements.`;
-  } else if (mode === 'everyN') {
-    const visited = [];
-    for (let i=0; i<arr.length; i+=2) {
-      if (!trRun) return;
-      step++;
-      const s = new Array(arr.length).fill('excl');
-      for (const j of visited) s[j]='srt';
-      s[i]='cur';
-      renderCells('tr-cells', arr, s, 'tr-ptrs', [{i, l:'i', c:'cur'}]);
-      document.getElementById('tr-msg').textContent = `Visit arr[${i}]=${arr[i]} (skipping odd index ${i+1})`;
-      addLog('tr-log', step, `Visit arr[${i}]=${arr[i]}, skip index ${i+1}`);
-      visited.push(i);
-      await sleep(spd('tr-spd'));
+    renderOpArray([]);
+    document.getElementById('op-trav-result').textContent=`✓ Visited all ${arr.length} elements`;
+  } else if(mode==='everyN'){
+    const visited=[],vals=[];
+    for(let i=0;i<arr.length;i+=2){
+      if(!trRun)return;step++;
+      const s=new Array(arr.length).fill('excl');for(const j of visited)s[j]='';s[i]='highlight';
+      renderOpArray(s);
+      addLog('op-log',step,`Visit arr[${i}]=${arr[i]}, skip index ${i+1}`);
+      document.getElementById('op-trav-result').textContent=`Visiting index ${i} → value: ${arr[i]}`;
+      visited.push(i);vals.push(arr[i]);await sleep(getSp());
     }
-    document.getElementById('tr-result').textContent = `Visited: [${visited.map(i=>arr[i]).join(', ')}] — ${visited.length} of ${arr.length} elements`;
-  } else if (mode === 'findMin') {
-    let minVal=arr[0], minIdx=0;
-    for (let i=0; i<arr.length; i++) {
-      if (!trRun) return;
-      step++;
-      const s = new Array(arr.length).fill('def');
-      s[i]='cmp'; if (i>0) s[minIdx]='cur';
-      renderCells('tr-cells', arr, s, 'tr-ptrs', [{i:i,l:'i',c:'cur'},{i:minIdx,l:'min',c:'mid'}]);
-      const isNew = arr[i] < minVal;
-      document.getElementById('tr-msg').textContent = `arr[${i}]=${arr[i]} vs current min=${minVal}. ${isNew?'New minimum!':'Not smaller.'}`;
-      addLog('tr-log', step, `arr[${i}]=${arr[i]} — ${isNew?`new min! (was ${minVal})`:`not smaller than ${minVal}`}`);
-      if (isNew) { minVal=arr[i]; minIdx=i; }
-      await sleep(spd('tr-spd'));
+    renderOpArray([]);
+    document.getElementById('op-trav-result').textContent=`✓ Visited: [${vals.join(', ')}] — ${vals.length} of ${arr.length} elements`;
+  } else if(mode==='findMin'){
+    let minVal=arr[0],minIdx=0;
+    for(let i=0;i<arr.length;i++){
+      if(!trRun)return;step++;
+      const s=new Array(arr.length).fill('def');s[i]='highlight';if(i>0)s[minIdx]='inserted';
+      renderOpArray(s);
+      const isNew=arr[i]<minVal;
+      addLog('op-log',step,`arr[${i}]=${arr[i]} vs min=${minVal} → ${isNew?'new min!':'no change'}`);
+      document.getElementById('op-trav-result').textContent=`Checking arr[${i}]=${arr[i]}, current min=${minVal}${isNew?' → new min!':''}`;
+      if(isNew){minVal=arr[i];minIdx=i;}await sleep(getSp());
     }
-    if (!trRun) return;
-    const sf = arr.map((_,i)=>i===minIdx?'fnd':'excl');
-    renderCells('tr-cells', arr, sf, 'tr-ptrs', [{i:minIdx,l:'min',c:'cur'}]);
-    document.getElementById('tr-result').textContent = `Minimum = ${minVal} at index ${minIdx}`;
-  } else if (mode === 'findMax') {
-    let maxVal=arr[0], maxIdx=0;
-    for (let i=0; i<arr.length; i++) {
-      if (!trRun) return;
-      step++;
-      const s = new Array(arr.length).fill('def');
-      s[i]='cmp'; if(i>0) s[maxIdx]='cur';
-      renderCells('tr-cells', arr, s, 'tr-ptrs', [{i:i,l:'i',c:'cur'},{i:maxIdx,l:'max',c:'mid'}]);
-      const isNew = arr[i] > maxVal;
-      document.getElementById('tr-msg').textContent = `arr[${i}]=${arr[i]} vs current max=${maxVal}. ${isNew?'New maximum!':'Not larger.'}`;
-      addLog('tr-log', step, `arr[${i}]=${arr[i]} — ${isNew?`new max! (was ${maxVal})`:`not larger than ${maxVal}`}`);
-      if (isNew) { maxVal=arr[i]; maxIdx=i; }
-      await sleep(spd('tr-spd'));
+    const sf=new Array(arr.length).fill('excl');sf[minIdx]='inserted';renderOpArray(sf);
+    document.getElementById('op-trav-result').textContent=`✓ Minimum = ${minVal} at index ${minIdx}`;
+    showToast(`Minimum found: ${minVal} at index ${minIdx}`);
+  } else if(mode==='findMax'){
+    let maxVal=arr[0],maxIdx=0;
+    for(let i=0;i<arr.length;i++){
+      if(!trRun)return;step++;
+      const s=new Array(arr.length).fill('def');s[i]='highlight';if(i>0)s[maxIdx]='inserted';
+      renderOpArray(s);
+      const isNew=arr[i]>maxVal;
+      addLog('op-log',step,`arr[${i}]=${arr[i]} vs max=${maxVal} → ${isNew?'new max!':'no change'}`);
+      document.getElementById('op-trav-result').textContent=`Checking arr[${i}]=${arr[i]}, current max=${maxVal}${isNew?' → new max!':''}`;
+      if(isNew){maxVal=arr[i];maxIdx=i;}await sleep(getSp());
     }
-    if (!trRun) return;
-    const sf = arr.map((_,i)=>i===maxIdx?'fnd':'excl');
-    renderCells('tr-cells', arr, sf, 'tr-ptrs', [{i:maxIdx,l:'max',c:'cur'}]);
-    document.getElementById('tr-result').textContent = `Maximum = ${maxVal} at index ${maxIdx}`;
-  } else if (mode === 'sumAll') {
-    let sum=0;
-    const s = new Array(arr.length).fill('def');
-    for (let i=0; i<arr.length; i++) {
-      if (!trRun) return;
-      step++;
-      s[i]='cmp';
-      renderCells('tr-cells', arr, s.slice(), 'tr-ptrs', [{i,l:'i',c:'cur'}]);
-      sum+=arr[i];
-      document.getElementById('tr-msg').textContent = `Add arr[${i}]=${arr[i]}. Sum: ${sum-arr[i]} + ${arr[i]} = ${sum}`;
-      addLog('tr-log', step, `sum += arr[${i}]=${arr[i]} → sum = ${sum}`);
-      document.getElementById('tr-result').textContent = `Running sum: ${sum}`;
-      await sleep(spd('tr-spd'));
-      s[i]='srt';
+    const sf=new Array(arr.length).fill('excl');sf[maxIdx]='inserted';renderOpArray(sf);
+    document.getElementById('op-trav-result').textContent=`✓ Maximum = ${maxVal} at index ${maxIdx}`;
+    showToast(`Maximum found: ${maxVal} at index ${maxIdx}`);
+  } else if(mode==='sumAll'){
+    let sum=0;const s=new Array(arr.length).fill('def');
+    for(let i=0;i<arr.length;i++){
+      if(!trRun)return;step++;
+      const sv=s.slice();sv[i]='highlight';renderOpArray(sv);
+      sum+=arr[i];addLog('op-log',step,`+arr[${i}]=${arr[i]} → sum=${sum}`);
+      document.getElementById('op-trav-result').textContent=`Running sum: ${sum-arr[i]} + ${arr[i]} = ${sum}`;
+      s[i]='';await sleep(getSp());
     }
-    document.getElementById('tr-result').textContent = `Sum of all elements = ${sum}`;
-  } else if (mode === 'reverse') {
-    const work = arr.slice();
-    let l=0, r=work.length-1;
-    while (l<r) {
-      if (!trRun) return;
-      step++;
-      const s = new Array(work.length).fill('def');
-      s[l]='swp'; s[r]='swp';
-      renderCells('tr-cells', work, s, 'tr-ptrs', [{i:l,l:'L',c:'low'},{i:r,l:'R',c:'high'}]);
-      document.getElementById('tr-msg').textContent = `Swap arr[${l}]=${work[l]} ↔ arr[${r}]=${work[r]}`;
-      addLog('tr-log', step, `Swap index ${l} (${work[l]}) ↔ index ${r} (${work[r]})`);
-      await sleep(spd('tr-spd'));
+    renderOpArray([]);
+    document.getElementById('op-trav-result').textContent=`✓ Sum = ${sum}`;
+    showToast(`Sum of all elements = ${sum}`);
+  } else if(mode==='reverse'){
+    const work=opArr.slice();let l=0,r=work.length-1;
+    while(l<r){
+      if(!trRun)return;step++;
+      const s=new Array(work.length).fill('def');s[l]='deleted';s[r]='deleted';renderOpArray(s);
+      addLog('op-log',step,`Swap arr[${l}]=${work[l]} ↔ arr[${r}]=${work[r]}`);
+      document.getElementById('op-trav-result').textContent=`Swapping arr[${l}]=${work[l]} ↔ arr[${r}]=${work[r]}`;
+      await sleep(getSp());
       [work[l],work[r]]=[work[r],work[l]];
-      const s2 = new Array(work.length).fill('def');
-      s2[l]='srt'; s2[r]='srt';
-      renderCells('tr-cells', work, s2, 'tr-ptrs', []);
-      await sleep(spd('tr-spd')*0.5);
-      l++; r--;
+      const s2=new Array(work.length).fill('def');s2[l]='inserted';s2[r]='inserted';
+      opArr=work.slice();renderOpArray(s2);
+      setTimeout(()=>renderOpArray([]),300);
+      await sleep(getSp()*0.6);l++;r--;
     }
-    if (!trRun) return;
-    renderCells('tr-cells', work, new Array(work.length).fill('srt'), 'tr-ptrs', []);
-    document.getElementById('tr-result').textContent = `Reversed: [${work.join(', ')}] — only ${Math.floor(arr.length/2)} swaps needed!`;
+    opArr=work.slice();renderOpArray([]);
+    document.getElementById('op-trav-result').textContent=`✓ Reversed: [${work.join(', ')}] — ${Math.floor(arr.length/2)} swaps`;
+    showToast(`Array reversed in ${Math.floor(arr.length/2)} swaps`);
   }
 }
 
-// Init all
-resetLinear(); resetBinary(); resetBubble(); resetMerge(); resetTraversal();
+// ============================================================
+// INIT
+// ============================================================
+(function init(){
+  resetLinear();resetBinary();resetBubble();resetSelection();resetMerge();
+  renderOpArray([]);
+  // speed label inits
+  ['ls','bs','bb','ss','ms','op'].forEach(p=>{
+    const el=document.getElementById(p+'-spdl');
+    if(el)el.textContent='Medium';
+  });
+})();
 </script>
 </body>
 </html>
